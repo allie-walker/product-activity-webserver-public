@@ -78,7 +78,7 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName }) {
           </div>
 
           <div className="text-center mx-auto">
-            RX Files
+            RGI Files
             {doc.map((k) => (
               <div className="m-4 mx-auto">
                 <input
