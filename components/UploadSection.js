@@ -1,7 +1,18 @@
-import React from "react";
+import React, {useState} from "react";
 
-function UploadSection({ page, doc, setDoc, sessionName, setSessionName }) {
+function UploadSection({ page, doc, setDoc, sessionName, setSessionName, versions, setVersions}) {
   var docNew = [1];
+
+  function handleChange(event) {
+    setVersions(prevVersion => {
+
+      return {
+        ...prevVersion,
+        [event.target.name]: event.target.value
+      }
+    })
+  }
+
   return (
     <div
       className={`${
@@ -75,15 +86,46 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName }) {
                 </div>
               );
             })}
+
+          <h1>antiSMASH Version</h1>
+            <div
+            className="flex justify-between space-x-0.5 max-w-100px mx-auto"
+            onChange={handleChange}
+            >
+              <label>
+                <input
+                  type="radio"
+                  name="antiSMASH"
+                  value="4"
+                  className="mr-1"
+                />4
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="antiSMASH"
+                  value="5"
+                  className="mr-1"
+                />5
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="antiSMASH"
+                  value="6"
+                  className="mr-1"
+                />6
+              </label>
+            </div>
           </div>
 
           <div className="text-center mx-auto">
             RX Files
-            {doc.map((k) => (
+            {doc.map((k, index) => (
               <div className="m-4 mx-auto">
                 <input
                   className="w-[70%]"
-                  key={"/" + k + "/rx"}
+                  key={"/" + index + "/rx"}
                   type="file"
                   accept=".txt"
                   onChange={(e) => {
@@ -92,6 +134,37 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName }) {
                 ></input>
               </div>
             ))}
+
+          <h1>RGI Version</h1>
+            <div
+              className="flex justify-between space-x-0.5 max-w-135px mx-auto"
+              onChange={handleChange}
+            >
+              <label>
+                <input
+                  type="radio"  
+                  name="RGI"
+                  value="3"
+                  className="mr-1"
+                />3
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="RGI"
+                  value="5"
+                  className="mr-1"
+                />5
+              </label>
+              <label>
+                  <input
+                    type="radio"
+                    name="RGI"
+                    value="none"
+                    className="mr-1"
+                  />none
+              </label>
+            </div>
           </div>
         </div>
 
