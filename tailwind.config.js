@@ -4,7 +4,12 @@ module.exports = {
     "./components/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      maxWidth: {
+        "135px" : "135px",
+        "100px" : "100px"
+      }
+    },
   },
   plugins: [
     require("tailwindcss-font-inter"),

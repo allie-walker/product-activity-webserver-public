@@ -13,7 +13,7 @@ export const NavItems = ({ page, setPage }) => {
       </div>
       <div
         onClick={() => setPage("Upload")}
-        className={`text-center   p-8 mt-[1px] text-lg  ${
+        className={`text-center p-8 mt-[1px] text-lg  ${
           page === "Upload" ? "bg-white w-[101%]" : "bg-gray-700 text-white"
         }`}
       >
