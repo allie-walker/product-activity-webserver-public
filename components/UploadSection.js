@@ -1,7 +1,59 @@
-import React from "react";
+import React, { useRef, useEffect } from "react";
+import axios from "axios";
+import FormData from 'form-data';
+import PropTypes from "prop-types";
 
-function UploadSection({ page, doc, setDoc, sessionName, setSessionName }) {
+
+function UploadSection({ page, doc, setDoc, sessionName, setSessionName, formData }) {
   var docNew = [1];
+
+  
+  
+  
+  const onSessionChange = async () => {
+	  console.log("changing session")
+	  console.log(event.target.value)
+	  sessionName=event.target.value
+	  //formData.append("SessionName", event.target.value)
+	  
+	  //TODO: get and display info on session!
+  }
+  
+  const onFileChange = async () => {
+	  if (!event.target.files?.length) {
+      return;
+    }
+	console.log("adding file to form")
+	console.log(event.target.name)
+	//formData.append(event.target.name, event.target.files[0])
+	//TODO: check if file is ok?
+	//TODO: check if file already exists
+	
+	//Array.from(event.target.files).forEach((file) => {
+	  //console.log(event.target.name)
+	  //console.log(event)
+	  //TODO: Figure out how to get index here
+      //formData.append(event.target.name, file);
+	  //formData.append("test", "test!");
+	  //console.log(formData)
+    //});
+	//formRef.current?.reset();
+	//console.log("ONCHANGE CALLED")
+    //const config = {
+      //headers: { 'content-type': 'multipart/form-data' },
+      //onUploadProgress: (event) => {
+        //console.log(`Current progress:`, Math.round((event.loaded * 100) / event.total));
+      //},
+    //};
+	//TODO: check if file is ok
+    //const response = await axios.post('/api/submit', formData, config);
+
+    //console.log('response', response.data);
+  };
+  
+
+ 
+  
   return (
     <div
       className={`${
@@ -11,20 +63,23 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName }) {
       <h1 className="inline-block p-5 text-center text-3xl ml-0 mt-0 mr-4 mb-4 text-slate-800 font-bold cursor-pointer">
         <div className="inline ">Upload Documents</div>
       </h1>
-      <div className="flex justify-center w-full">
+      
+      <form className="overflow-y-scroll pb-5"  action="api/submit" method="POST" encType="multipart/form-data"> 
+	    <div className="flex justify-center w-full">
         <input
           className="border-2 w-[50%] text-center rounded-sm m-4 border-black"
           type="text"
           required
+		  id="SessionName"
+		  name="SessionName"
           placeholder="Enter session name"
           value={sessionName}
           onChange={(e) => {
             setSessionName(e.target.value);
-            //find session and display information
           }}
+		  onBlur={onSessionChange}
         />
       </div>
-      <form className="overflow-y-scroll pb-5">
         <div className="mx-auto flex flex-col md:flex-row justify-center md:gap-x-10 w-full md:w-[70%]">
           <div
             className="hover:scale-[107%] cursor-pointer mx-auto md:float-left w-[140px] text-center bg-green-500 border-2 rounded-md text-white px-4 inline-block"
@@ -54,23 +109,11 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName }) {
                 <div className="my-4 mx-auto">
                   <input
                     className="w-[70%]"
-                    key={"/" + index + "/gen"}
+					required
+                    name={'gbkFile_' + index}
                     required
                     type="file"
                     accept=".gbk"
-                    onChange={(e) => {
-                      if (!e.target?.files[0]?.name.includes(".gbk")) {
-                        if (typeof e.target?.files[0]?.name !== undefined) {
-                          let docnew = [...doc];
-                          docnew[index] = 1;
-                          setDoc(docnew);
-                        }
-                      } else {
-                        let docnew = [...doc];
-                        docnew[index] = 0;
-                        setDoc(docnew);
-                      }
-                    }}
                   ></input>
                 </div>
               );
@@ -81,15 +124,7 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName }) {
             RGI Files
             {doc.map((k) => (
               <div className="m-4 mx-auto">
-                <input
-                  className="w-[70%]"
-                  key={"/" + k + "/rx"}
-                  type="file"
-                  accept=".txt"
-                  onChange={(e) => {
-                    console.log(e.target?.files[0]?.name);
-                  }}
-                ></input>
+				  <input className="w-[70%]" type="file" accept=".txt" name={'rgiFile_' + k}   />
               </div>
             ))}
           </div>
@@ -99,14 +134,20 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName }) {
           <input
             className="hover:scale-[107%] cursor-pointer text-center mx-auto px-4 bg-black border-2 rounded-md text-white"
             type="submit"
-            disabled={
-              doc.reduce(function (a, b) {
-                return a + b;
-              }, 0) *
-              docNew.reduce(function (a, b) {
-                return a + b;
-              })
-            }
+			//onClick={onFormSubmit}
+			//onClick={
+				
+				//let formData = new FormData();
+			//}
+            //disabled={
+              //doc.reduce(function (a, b) {
+                //return a + b;
+              //}, 0) *
+              //docNew.reduce(function (a, b) {
+				//console.log("HERE2")
+                //return a + b;
+              //})
+            //}
           ></input>
         </div>
       </form>
@@ -114,4 +155,7 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName }) {
   );
 }
 
+function handleFileUpload(e){
+	console.log(event.target.value);
+}
 export default UploadSection;

@@ -27,6 +27,14 @@ export const NavItems = ({ page, setPage }) => {
       >
         Result
       </div>
+	  <div
+        onClick={() => setPage("Test")}
+        className={`text-center p-8 mt-[1px]  text-lg  ${
+          page === "Test" ? "bg-white w-[101%]" : "bg-gray-500 text-white"
+        }`}
+      >
+        Test
+      </div>
     </div>
   );
 };
