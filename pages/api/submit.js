@@ -4,6 +4,7 @@ const path = require('path');
 import formidable from 'formidable';
 var bodyParser = require('body-parser');
 var fs = require('fs');
+const {spawn} = require('child_process');
 
 export const config = {
   api: {
@@ -73,10 +74,18 @@ export default function handler(req, res){
 		  if(rgi_file.originalFilename.length > 0){
 			  //run ML with both files
 			  console.log("both gbk and rgi file")
+			  //TODO: get versions from radial buttons and dropdown and use
 		  }
 		  else{
 			  //run ML with just genbank file
 			  console.log("gbk file only")
+			  console.log(form.uploadDir) //+ "/"+fields["SessionName"] + "_" +files[f_label].originalFilename]
+			  const pythonProcess = spawn('python',["cluster_function_prediction.py", "--antismash_version 4", form.uploadDir + "/"+fields["SessionName"] + "_" +files[f_label].originalFilename]);
+			  pythonProcess.stdout.on('data', (data) => {
+				// Do something with the data returned from python script
+				console.log(data.toString())
+			  });
+			  //TODO: get versions from radial buttons and dropdown and use
 		  }
 	  }
 	  
@@ -84,11 +93,12 @@ export default function handler(req, res){
   
   if (err) {
     console.log("Error parsing the files");
-     return res.status(400).json({
+    res.status(400).json({
       status: "Fail",
       message: "There was an error parsing the files",
       error: err,
     });
+	return;
   }
   });
   console.log("doneparsing")

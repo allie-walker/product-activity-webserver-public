@@ -323,3 +323,4 @@ tools.writeProbabilitiesToFile(outfile, "antifugnal or antitumor or cytotoxic", 
 tools.writeProbabilitiesToFile(outfile, "antifungal", tree_antifungal_prob, log_antifungal_prob, svm_antifungal_prob)
 tools.writeProbabilitiesToFile(outfile, "antitumor or cytotoxic", tree_antitumor_prob, log_antitumor_prob, svm_antitumor_prob)
 outfile.close()
+sys.stdout.flush()
