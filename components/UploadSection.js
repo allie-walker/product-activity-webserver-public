@@ -1,16 +1,25 @@
-import React, {useState} from "react";
+import React, { useState } from "react";
 
-function UploadSection({ page, doc, setDoc, sessionName, setSessionName, versions, setVersions}) {
+function UploadSection({
+  page,
+  doc,
+  setDoc,
+  sessionName,
+  setSessionName,
+  versions,
+  setVersions,
+  sessionEmail,
+  setSessionEmail,
+}) {
   var docNew = [1];
 
   function handleChange(event) {
-    setVersions(prevVersion => {
-
+    setVersions((prevVersion) => {
       return {
         ...prevVersion,
-        [event.target.name]: event.target.value
-      }
-    })
+        [event.target.name]: event.target.value,
+      };
+    });
   }
 
   return (
@@ -31,6 +40,18 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
           value={sessionName}
           onChange={(e) => {
             setSessionName(e.target.value);
+            //find session and display information
+          }}
+        />
+      </div>
+      <div className="flex justify-center w-full">
+        <input
+          className="border-2 w-[50%] text-center rounded-sm mx-auto my-2 border-black"
+          type="text"
+          placeholder="Email (Optional):"
+          value={sessionEmail}
+          onChange={(e) => {
+            setSessionEmail(e.target.value);
             //find session and display information
           }}
         />
@@ -59,7 +80,40 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
 
         <div className="mt-5 w-full flex flex-row">
           <div className="text-center mx-auto">
-            GenBank Files
+            <h1 className="font-bold">GenBank Files</h1>
+            <h1>antiSMASH Version</h1>
+            <div
+              className="flex justify-between space-x-0.5 max-w-100px mx-auto"
+              onChange={handleChange}
+            >
+              <label>
+                <input
+                  type="radio"
+                  name="antiSMASH"
+                  value="4"
+                  className="mr-1"
+                />
+                4
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="antiSMASH"
+                  value="5"
+                  className="mr-1"
+                />
+                5
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="antiSMASH"
+                  value="6"
+                  className="mr-1"
+                />
+                6
+              </label>
+            </div>
             {doc.map((k, index) => {
               return (
                 <div className="my-4 mx-auto">
@@ -86,41 +140,26 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
                 </div>
               );
             })}
-
-          <h1>antiSMASH Version</h1>
-            <div
-            className="flex justify-between space-x-0.5 max-w-100px mx-auto"
-            onChange={handleChange}
-            >
-              <label>
-                <input
-                  type="radio"
-                  name="antiSMASH"
-                  value="4"
-                  className="mr-1"
-                />4
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="antiSMASH"
-                  value="5"
-                  className="mr-1"
-                />5
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="antiSMASH"
-                  value="6"
-                  className="mr-1"
-                />6
-              </label>
-            </div>
           </div>
 
           <div className="text-center mx-auto">
-            RX Files
+            <h1 className="font-bold">RX Files</h1>
+            <h1>RGI Version</h1>
+            <div
+              className="flex justify-between space-x-0.5 max-w-135px mx-auto"
+              onChange={handleChange}
+            >
+              <label>
+                <input type="radio" name="RGI" value="3" className="mr-1" />3
+              </label>
+              <label>
+                <input type="radio" name="RGI" value="5" className="mr-1" />5
+              </label>
+              <label>
+                <input type="radio" name="RGI" value="none" className="mr-1" />
+                none
+              </label>
+            </div>
             {doc.map((k, index) => (
               <div className="m-4 mx-auto">
                 <input
@@ -134,37 +173,6 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
                 ></input>
               </div>
             ))}
-
-          <h1>RGI Version</h1>
-            <div
-              className="flex justify-between space-x-0.5 max-w-135px mx-auto"
-              onChange={handleChange}
-            >
-              <label>
-                <input
-                  type="radio"  
-                  name="RGI"
-                  value="3"
-                  className="mr-1"
-                />3
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="RGI"
-                  value="5"
-                  className="mr-1"
-                />5
-              </label>
-              <label>
-                  <input
-                    type="radio"
-                    name="RGI"
-                    value="none"
-                    className="mr-1"
-                  />none
-              </label>
-            </div>
           </div>
         </div>
 
