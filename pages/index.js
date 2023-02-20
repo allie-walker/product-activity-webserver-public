@@ -10,12 +10,8 @@ export default function Home() {
   const [page, setPage] = useState("Home");
   const [doc, setDoc] = useState([0]);
   const [sessionName, setSessionName] = useState("");
-<<<<<<< HEAD
   const [sessionEmail, setSessionEmail] = useState("");
   const [versions, setVersions] = useState({ antiSMASH: "", RGI: "" });
-=======
-  const [versions, setVersions] = useState({antiSMASH:"", RGI:""})
->>>>>>> a2f83964999a553538719118c36ba0628b072463
   return (
     <div className="font-inter w-screen flex flex-col justify-center h-screen ">
       <div className="relative w-[80vw] h-[80vh] bg-white shadow-xl mx-auto border-1 rounded-xl flex flex-row">
@@ -34,11 +30,8 @@ export default function Home() {
           setSessionName={setSessionName}
           versions={versions}
           setVersions={setVersions}
-<<<<<<< HEAD
           sessionEmail={sessionEmail}
           setSessionEmail={setSessionEmail}
-=======
->>>>>>> a2f83964999a553538719118c36ba0628b072463
         />
         <SessionInfoSection page={page} />
       </div>
