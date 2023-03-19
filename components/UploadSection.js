@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import FileComponent from "./FileComponent";
 function UploadSection({
   page,
-  doc,
-  setDoc,
   sessionName,
   setSessionName,
   versions,
@@ -12,7 +10,7 @@ function UploadSection({
   setSessionEmail,
 }) {
   const [invalid, setInvalid] = useState(false);
-  var docNew = [1];
+
   const [inputList, setInputList] = useState([{ antiSmash: null, RX: null }]);
   function handleChange(event) {
     setVersions((prevVersion) => {
@@ -117,7 +115,6 @@ function UploadSection({
         <div
           className="hover:scale-[107%] cursor-pointer mx-auto md:float-left w-[140px] text-center bg-green-500 border-2 rounded-md text-white px-4 inline-block"
           onClick={() => {
-            setDoc([...doc, 1]);
             setInputList([...inputList, { antiSmash: null, RX: null }]);
           }}
         >
@@ -126,8 +123,7 @@ function UploadSection({
         <div
           className="hover:scale-[107%] cursor-pointer mx-auto md:float-right w-[140px] text-center bg-red-500 border-2 rounded-md text-white px-4 inline-block"
           onClick={() => {
-            if (doc.length > 1) {
-              setDoc([...doc].slice(0, -1));
+            if (inputList.length > 1) {
               setInputList([...inputList].slice(0, -1));
             }
           }}
@@ -198,15 +194,8 @@ function UploadSection({
       </div>
       <form className="overflow-y-scroll pb-5">
         <div className="mt-5 w-[90%] mx-auto flex flex-col">
-          {doc.map((k, index) => {
-            return (
-              <FileComponent
-                handleEvent={handleEvent}
-                doc={doc}
-                setDoc={setDoc}
-                index={index}
-              />
-            );
+          {inputList.map((k, index) => {
+            return <FileComponent handleEvent={handleEvent} index={index} />;
           })}
         </div>
 

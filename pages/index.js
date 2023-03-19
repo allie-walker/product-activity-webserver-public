@@ -8,7 +8,6 @@ import React, { useState } from "react";
 import About from "../components/About";
 export default function Home() {
   const [page, setPage] = useState("Home");
-  const [doc, setDoc] = useState([0]);
   const [sessionName, setSessionName] = useState("");
   const [versions, setVersions] = useState({ antiSMASH: "", RGI: "" });
   const [sessionEmail, setSessionEmail] = useState("");
@@ -24,8 +23,6 @@ export default function Home() {
 
         <UploadSection
           page={page}
-          doc={doc}
-          setDoc={setDoc}
           sessionName={sessionName}
           setSessionName={setSessionName}
           versions={versions}
