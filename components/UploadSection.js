@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-
+import FileComponent from "./FileComponent";
 function UploadSection({
   page,
   doc,
@@ -11,8 +11,9 @@ function UploadSection({
   sessionEmail,
   setSessionEmail,
 }) {
+  const [invalid, setInvalid] = useState(false);
   var docNew = [1];
-
+  const [inputList, setInputList] = useState([{ antiSmash: null, RX: null }]);
   function handleChange(event) {
     setVersions((prevVersion) => {
       return {
@@ -22,9 +23,58 @@ function UploadSection({
     });
   }
 
+  function handleEvent(event, index) {
+    const name = event.target.name;
+    const file = event.target.files[0];
+    const list = [...inputList];
+    list[index][name] = file;
+    setInputList(list);
+    console.log(index);
+    console.log(inputList);
+    checkNames();
+  }
+
   function checkNames() {
-    const invalidStr = ["hi", "hi"];
-    if (invalidStr.some((v) => sessionName.includes(v))) return false;
+    const invalidStr = [
+      "SELECT",
+      "DELETE",
+      ";",
+      "DROP",
+      "TRUNCATE",
+      "COMMIT",
+      "GRANT ALL",
+      "CREATE",
+      "REPLACE",
+    ];
+    if (invalidStr.some((v) => sessionName.toUpperCase().includes(v))) {
+      console.log("hi");
+      setInvalid(true);
+      return true;
+    }
+    if (invalidStr.some((v) => sessionEmail.toUpperCase().includes(v))) {
+      setInvalid(true);
+      return true;
+    }
+
+    const fileNames = ["antiSmash"];
+    for (let idx = 0; idx < inputList.length; ++idx) {
+      for (let jdx = 0; jdx < fileNames.length; ++jdx) {
+        if (!inputList[idx][fileNames[jdx]]) {
+          setInvalid(true);
+          return true;
+        }
+        if (
+          invalidStr.some((v) =>
+            inputList[idx][fileNames[jdx]].name.toUpperCase().includes(v)
+          )
+        ) {
+          setInvalid(true);
+          return true;
+        }
+      }
+    }
+    setInvalid(false);
+    return false;
     // for ()
   }
 
@@ -34,7 +84,7 @@ function UploadSection({
         page !== "Upload" ? "hidden" : ""
       } flex flex-col w-[70%] lg:w-[55%] overflow-hidden`}
     >
-      <h1 className="inline-block p-5 text-center text-3xl ml-0 mt-0 mr-4 mb-4 text-slate-800 font-bold cursor-pointer">
+      <h1 className="inline-block p-5 text-center text-3xl ml-0 mt-0 mr-4  text-slate-800 font-bold cursor-pointer">
         <div className="inline ">Upload Documents</div>
       </h1>
       <div className="flex justify-center w-full flex-col">
@@ -46,6 +96,7 @@ function UploadSection({
           value={sessionName}
           onChange={(e) => {
             setSessionName(e.target.value);
+            checkNames();
             //find session and display information
           }}
         />
@@ -57,61 +108,37 @@ function UploadSection({
           value={sessionEmail}
           onChange={(e) => {
             setSessionEmail(e.target.value);
+            checkNames();
             //find session and display information
           }}
         />
       </div>
-      <form className="overflow-y-scroll pb-5">
-        <div className="mx-auto flex flex-col md:flex-row justify-center md:gap-x-10 w-full md:w-[70%]">
-          <div
-            className="hover:scale-[107%] cursor-pointer mx-auto md:float-left w-[140px] text-center bg-green-500 border-2 rounded-md text-white px-4 inline-block"
-            onClick={() => {
-              setDoc([...doc, 1]);
-            }}
-          >
-            Add Files
-          </div>
-          <div
-            className="hover:scale-[107%] cursor-pointer mx-auto md:float-right w-[140px] text-center bg-red-500 border-2 rounded-md text-white px-4 inline-block"
-            onClick={() => {
-              if (doc.length > 1) {
-                setDoc([...doc].slice(0, -1));
-              }
-            }}
-          >
-            Remove Files
-          </div>
+      <div className="mx-auto mb-2 flex flex-col md:flex-row justify-center md:gap-x-10 w-full md:w-[70%]">
+        <div
+          className="hover:scale-[107%] cursor-pointer mx-auto md:float-left w-[140px] text-center bg-green-500 border-2 rounded-md text-white px-4 inline-block"
+          onClick={() => {
+            setDoc([...doc, 1]);
+            setInputList([...inputList, { antiSmash: null, RX: null }]);
+          }}
+        >
+          Add Files
         </div>
-
-        <div className="mt-5 w-full flex flex-row">
-          <div className="text-center mx-auto">
-            GenBank Files
-            {doc.map((k, index) => {
-              return (
-                <div className="my-4 mx-auto">
-                  <input
-                    className="w-[70%]"
-                    key={"/" + index + "/gen"}
-                    required
-                    type="file"
-                    accept=".gbk"
-                    onChange={(e) => {
-                      if (!e.target?.files[0]?.name.includes(".gbk")) {
-                        if (typeof e.target?.files[0]?.name !== undefined) {
-                          let docnew = [...doc];
-                          docnew[index] = 1;
-                          setDoc(docnew);
-                        }
-                      } else {
-                        let docnew = [...doc];
-                        docnew[index] = 0;
-                        setDoc(docnew);
-                      }
-                    }}
-                  ></input>
-                </div>
-              );
-            })}
+        <div
+          className="hover:scale-[107%] cursor-pointer mx-auto md:float-right w-[140px] text-center bg-red-500 border-2 rounded-md text-white px-4 inline-block"
+          onClick={() => {
+            if (doc.length > 1) {
+              setDoc([...doc].slice(0, -1));
+              setInputList([...inputList].slice(0, -1));
+            }
+          }}
+        >
+          Remove Files
+        </div>
+      </div>
+      <div className="text-center w-full flex flex-row justify-center">
+        <div className="w-[80%] mx-auto flex flex-col">
+          <div>Genbank Files</div>
+          <div>
             <h1>antiSMASH Version</h1>
             <div
               className="flex justify-between space-x-0.5 max-w-100px mx-auto"
@@ -146,22 +173,10 @@ function UploadSection({
               </label>
             </div>
           </div>
-
-          <div className="text-center mx-auto">
-            RX Files
-            {doc.map((k, index) => (
-              <div className="m-4 mx-auto">
-                <input
-                  className="w-[70%]"
-                  key={"/" + index + "/rx"}
-                  type="file"
-                  accept=".txt"
-                  onChange={(e) => {
-                    console.log(e.target?.files[0]?.name);
-                  }}
-                ></input>
-              </div>
-            ))}
+        </div>
+        <div className="w-[80%] mx-auto flex flex-col">
+          <div>RX Files</div>
+          <div>
             <h1>RGI Version</h1>
             <div
               className="flex justify-between space-x-0.5 max-w-135px mx-auto"
@@ -180,20 +195,26 @@ function UploadSection({
             </div>
           </div>
         </div>
+      </div>
+      <form className="overflow-y-scroll pb-5">
+        <div className="mt-5 w-[90%] mx-auto flex flex-col">
+          {doc.map((k, index) => {
+            return (
+              <FileComponent
+                handleEvent={handleEvent}
+                doc={doc}
+                setDoc={setDoc}
+                index={index}
+              />
+            );
+          })}
+        </div>
 
         <div className="w-full text-center">
           <input
             className="hover:scale-[107%] cursor-pointer text-center mx-auto px-4 bg-black border-2 rounded-md text-white"
             type="submit"
-            disabled={
-              doc.reduce(function (a, b) {
-                return a + b;
-              }, 0) *
-              docNew.reduce(function (a, b) {
-                return a + b;
-              }) *
-              checkNames()
-            }
+            disabled={invalid}
           ></input>
         </div>
       </form>

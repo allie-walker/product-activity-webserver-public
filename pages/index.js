@@ -30,6 +30,8 @@ export default function Home() {
           setSessionName={setSessionName}
           versions={versions}
           setVersions={setVersions}
+          sessionEmail={sessionEmail}
+          setSessionEmail={setSessionEmail}
         />
         <SessionInfoSection page={page} />
       </div>

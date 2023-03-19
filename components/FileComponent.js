@@ -1,38 +1,32 @@
 import React from "react";
 
-export const FileComponent = () => {
+const FileComponent = ({ handleEvent, doc, setDoc, index }) => {
   return (
-    <div className="flex-col">
-      <input
-        className="w-[70%] block"
-        key={"/" + index + "/gen"}
-        required
-        type="file"
-        accept=".gbk"
-        onChange={(e) => {
-          if (!e.target?.files[0]?.name.includes(".gbk")) {
-            if (typeof e.target?.files[0]?.name !== undefined) {
-              let docnew = [...doc];
-              docnew[index] = 1;
-              setDoc(docnew);
-            }
-          } else {
-            let docnew = [...doc];
-            docnew[index] = 0;
-            setDoc(docnew);
-          }
-        }}
-      ></input>
+    <div className="text-center my-2 w-full flex flex-row justify-center">
+      <div className="w-[80%] mx-auto">
+        <input
+          className="w-full"
+          name="antiSmash"
+          onChange={(e) => handleEvent(e, index)}
+          key={index}
+          required
+          type="file"
+          accept=".gbk"
+        ></input>
+      </div>
 
-      <input
-        className="w-[70%]"
-        key={"/" + index + "/rx"}
-        type="file"
-        accept=".txt"
-        onChange={(e) => {
-          console.log(e.target?.files[0]?.name);
-        }}
-      ></input>
+      <div className="w-[80%] mx-auto">
+        <input
+          name="RX"
+          key={index}
+          className="w-full"
+          type="file"
+          accept=".txt"
+          onChange={(e) => handleEvent(e, index)}
+        ></input>
+      </div>
     </div>
   );
 };
+
+export default FileComponent;
