@@ -54,14 +54,15 @@ function UploadSection({
       return true;
     }
 
-    const fileNames = ["antiSmash"];
+    const fileNames = ["antiSmash", "RX"];
     for (let idx = 0; idx < inputList.length; ++idx) {
       for (let jdx = 0; jdx < fileNames.length; ++jdx) {
-        if (!inputList[idx][fileNames[jdx]]) {
+        if (jdx === 0 && !inputList[idx][fileNames[jdx]]) {
           setInvalid(true);
           return true;
         }
         if (
+          inputList[idx][fileNames[jdx]] &&
           invalidStr.some((v) =>
             inputList[idx][fileNames[jdx]].name.toUpperCase().includes(v)
           )
