@@ -3,7 +3,7 @@ import React from "react";
 const FileComponent = ({ handleEvent, index }) => {
   return (
     <div className="text-center my-2 w-full flex flex-row justify-center">
-      <div className="w-[80%] mx-auto">
+      <div className="w-[40%] mx-auto">
         <input
           className="w-full"
           name="antiSmash"
@@ -15,7 +15,7 @@ const FileComponent = ({ handleEvent, index }) => {
         ></input>
       </div>
 
-      <div className="w-[80%] mx-auto">
+      <div className="w-[40%] mx-auto">
         <input
           name="RX"
           key={index}

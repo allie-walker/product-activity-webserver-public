@@ -133,7 +133,7 @@ function UploadSection({
         </div>
       </div>
       <div className="text-center w-full flex flex-row justify-center">
-        <div className="w-[80%] mx-auto flex flex-col">
+        <div className="w-[40%] mx-auto flex flex-col">
           <div>Genbank Files</div>
           <div>
             <h1>antiSMASH Version</h1>
@@ -171,7 +171,7 @@ function UploadSection({
             </div>
           </div>
         </div>
-        <div className="w-[80%] mx-auto flex flex-col">
+        <div className="w-[40%] mx-auto flex flex-col">
           <div>RX Files</div>
           <div>
             <h1>RGI Version</h1>
