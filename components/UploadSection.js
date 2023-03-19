@@ -1,16 +1,31 @@
-import React, {useState} from "react";
+import React, { useState } from "react";
 
-function UploadSection({ page, doc, setDoc, sessionName, setSessionName, versions, setVersions}) {
+function UploadSection({
+  page,
+  doc,
+  setDoc,
+  sessionName,
+  setSessionName,
+  versions,
+  setVersions,
+  sessionEmail,
+  setSessionEmail,
+}) {
   var docNew = [1];
 
   function handleChange(event) {
-    setVersions(prevVersion => {
-
+    setVersions((prevVersion) => {
       return {
         ...prevVersion,
-        [event.target.name]: event.target.value
-      }
-    })
+        [event.target.name]: event.target.value,
+      };
+    });
+  }
+
+  function checkNames() {
+    const invalidStr = ["hi", "hi"];
+    if (invalidStr.some((v) => sessionName.includes(v))) return false;
+    // for ()
   }
 
   return (
@@ -22,15 +37,26 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
       <h1 className="inline-block p-5 text-center text-3xl ml-0 mt-0 mr-4 mb-4 text-slate-800 font-bold cursor-pointer">
         <div className="inline ">Upload Documents</div>
       </h1>
-      <div className="flex justify-center w-full">
+      <div className="flex justify-center w-full flex-col">
         <input
-          className="border-2 w-[50%] text-center rounded-sm m-4 border-black"
+          className="border-2 w-[50%] text-center rounded-sm border-black m-auto"
           type="text"
           required
           placeholder="Enter session name"
           value={sessionName}
           onChange={(e) => {
             setSessionName(e.target.value);
+            //find session and display information
+          }}
+        />
+
+        <input
+          className="border-2 w-[50%] text-center rounded-sm border-black mx-auto my-4"
+          type="text"
+          placeholder="Email (optional)"
+          value={sessionEmail}
+          onChange={(e) => {
+            setSessionEmail(e.target.value);
             //find session and display information
           }}
         />
@@ -86,11 +112,10 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
                 </div>
               );
             })}
-
-          <h1>antiSMASH Version</h1>
+            <h1>antiSMASH Version</h1>
             <div
-            className="flex justify-between space-x-0.5 max-w-100px mx-auto"
-            onChange={handleChange}
+              className="flex justify-between space-x-0.5 max-w-100px mx-auto"
+              onChange={handleChange}
             >
               <label>
                 <input
@@ -98,7 +123,8 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
                   name="antiSMASH"
                   value="4"
                   className="mr-1"
-                />4
+                />
+                4
               </label>
               <label>
                 <input
@@ -106,7 +132,8 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
                   name="antiSMASH"
                   value="5"
                   className="mr-1"
-                />5
+                />
+                5
               </label>
               <label>
                 <input
@@ -114,7 +141,8 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
                   name="antiSMASH"
                   value="6"
                   className="mr-1"
-                />6
+                />
+                6
               </label>
             </div>
           </div>
@@ -134,35 +162,20 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
                 ></input>
               </div>
             ))}
-
-          <h1>RGI Version</h1>
+            <h1>RGI Version</h1>
             <div
               className="flex justify-between space-x-0.5 max-w-135px mx-auto"
               onChange={handleChange}
             >
               <label>
-                <input
-                  type="radio"  
-                  name="RGI"
-                  value="3"
-                  className="mr-1"
-                />3
+                <input type="radio" name="RGI" value="3" className="mr-1" />3
               </label>
               <label>
-                <input
-                  type="radio"
-                  name="RGI"
-                  value="5"
-                  className="mr-1"
-                />5
+                <input type="radio" name="RGI" value="5" className="mr-1" />5
               </label>
               <label>
-                  <input
-                    type="radio"
-                    name="RGI"
-                    value="none"
-                    className="mr-1"
-                  />none
+                <input type="radio" name="RGI" value="none" className="mr-1" />
+                none
               </label>
             </div>
           </div>
@@ -178,7 +191,8 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, version
               }, 0) *
               docNew.reduce(function (a, b) {
                 return a + b;
-              })
+              }) *
+              checkNames()
             }
           ></input>
         </div>
