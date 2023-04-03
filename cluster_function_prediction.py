@@ -251,6 +251,7 @@ if not args.webserver_output:
         print("couldn't open output file, please provide an output directory that can be written to")
         exit()
 
+
     tools.writeProbabilitiesToFile(outfile, "antibacterial", tree_bacterial_prob, log_bacterial_prob, svm_bacterial_prob)
     tools.writeProbabilitiesToFile(outfile, "anti-gram positive", tree_antigrampos_prob, log_antigrampos_prob, svm_antigrampos_prob)
     tools.writeProbabilitiesToFile(outfile, "anti-gram negative", tree_antigramneg_prob, log_antigramneg_prob, svm_antigramneg_prob)
@@ -274,3 +275,5 @@ else:
     #antitumor: tree, log, svm
     print(str(tree_antitumor_prob[0,1])  + "," + str(log_antitumor_prob[0,1]) + " ," + str(svm_antitumor_prob[0,1]))
    
+
+sys.stdout.flush()
