@@ -1,5 +1,4 @@
 import React from "react";
-
 const FileComponent = ({ handleEvent, index }) => {
   return (
     <div className="text-center my-2 w-full flex flex-row justify-center">

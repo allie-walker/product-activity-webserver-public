@@ -9,6 +9,9 @@ function UploadSection({
   sessionEmail,
   setSessionEmail,
 }) {
+  const MEGABYTE = 1024;
+  const MBS = 100;
+  const MAX_SIZE = MBS * MEGABYTE;
   const [invalid, setInvalid] = useState(false);
 
   const [inputList, setInputList] = useState([{ antiSmash: null, RX: null }]);
@@ -31,8 +34,37 @@ function UploadSection({
     console.log(inputList);
     checkNames();
   }
-
+  function readNames(name) {
+    if (sessionName.length === 0) {
+      setInvalid(true);
+      return true;
+    }
+    const invalidStr = [
+      "SELECT",
+      "DELETE",
+      ";",
+      "DROP",
+      "TRUNCATE",
+      "COMMIT",
+      "GRANT ALL",
+      "CREATE",
+      "REPLACE",
+    ];
+    if (invalidStr.some((v) => name.toUpperCase().includes(v))) {
+      console.log(name);
+      setInvalid(true);
+      return true;
+    }
+    if (invalidStr.some((v) => name.toUpperCase().includes(v))) {
+      setInvalid(true);
+      return true;
+    }
+  }
   function checkNames() {
+    if (sessionName.length === 0) {
+      setInvalid(true);
+      return true;
+    }
     const invalidStr = [
       "SELECT",
       "DELETE",
@@ -45,7 +77,7 @@ function UploadSection({
       "REPLACE",
     ];
     if (invalidStr.some((v) => sessionName.toUpperCase().includes(v))) {
-      console.log("hi");
+      console.log(sessionName);
       setInvalid(true);
       return true;
     }
@@ -66,6 +98,13 @@ function UploadSection({
           invalidStr.some((v) =>
             inputList[idx][fileNames[jdx]].name.toUpperCase().includes(v)
           )
+        ) {
+          setInvalid(true);
+          return true;
+        }
+        if (
+          inputList[idx][fileNames[jdx]] !== null &&
+          inputList[idx][fileNames[jdx]].size > MAX_SIZE
         ) {
           setInvalid(true);
           return true;
@@ -95,7 +134,7 @@ function UploadSection({
           value={sessionName}
           onChange={(e) => {
             setSessionName(e.target.value);
-            checkNames();
+            readNames(e.target.value);
             //find session and display information
           }}
         />
@@ -107,7 +146,7 @@ function UploadSection({
           value={sessionEmail}
           onChange={(e) => {
             setSessionEmail(e.target.value);
-            checkNames();
+            readNames(e.target.value);
             //find session and display information
           }}
         />
