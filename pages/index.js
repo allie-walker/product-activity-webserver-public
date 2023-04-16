@@ -15,22 +15,8 @@ export default function Home() {
     <div className="font-inter w-screen flex flex-col justify-center h-screen ">
       <div className="relative w-[80vw] h-[80vh] bg-white shadow-xl mx-auto border-1 rounded-xl flex flex-row">
         <Nav page={page} setPage={setPage} />
-        {page === "Home" ? (
-          <>
-            <About />
-          </>
-        ) : null}
 
-        <UploadSection
-          page={page}
-          sessionName={sessionName}
-          setSessionName={setSessionName}
-          versions={versions}
-          setVersions={setVersions}
-          sessionEmail={sessionEmail}
-          setSessionEmail={setSessionEmail}
-        />
-        <SessionInfoSection page={page} />
+        <About />
       </div>
     </div>
   );

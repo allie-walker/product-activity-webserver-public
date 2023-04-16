@@ -10,13 +10,16 @@
   },
   "dependencies": {
     "@heroicons/react": "^2.0.17",
+    "multiselect-react-dropdown": "^2.0.25",
     "next": "^12.1.0",
     "react": "17.0.2",
+    "react-chartjs-2": "^5.2.0",
     "react-dom": "17.0.2",
     "tailwind-scrollbar-hide": "^1.1.7",
     "tailwindcss-font-inter": "^3.0.1"
   },
   "devDependencies": {
+    "@faker-js/faker": "^7.6.0",
     "autoprefixer": "^10.4.2",
     "eslint": "8.11.0",
     "eslint-config-next": "12.1.0",
