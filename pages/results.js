@@ -151,18 +151,6 @@ export default function Home() {
                 //find session and display information
               }}
             />
-
-            <input
-              className="border-2 w-[50%] text-center rounded-sm border-black mx-auto my-4"
-              type="text"
-              placeholder="Email (optional)"
-              value={sessionEmail}
-              onChange={(e) => {
-                setSessionEmail(e.target.value);
-                readNames(e.target.value);
-                //find session and display information
-              }}
-            />
           </div>
           <div className="text-center text-black text-sm">
             Select Study:
