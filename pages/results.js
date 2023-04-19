@@ -92,6 +92,7 @@ export default function Home() {
     const temp = modelChart.map((val, index) => {
       return {
         label: charts[val],
+        // dummy data
         data: labels.map(() => faker.datatype.float({ min: 0, max: 1 })),
         backgroundColor: "#" + colors[0][index],
       };
@@ -99,6 +100,7 @@ export default function Home() {
     setDataset(temp);
   }, [modelChart]);
 
+  // dummy data
   const labels = [
     "QOIL01000001_001",
     "QOIL01000001_002",
@@ -138,19 +140,22 @@ export default function Home() {
         <Nav page={page} setPage={setPage} />
 
         <div className="mt-5 w-[60vw] mx-auto my-auto">
-          <div className="flex justify-center w-full flex-col">
-            <input
-              className="border-2 w-[50%] text-center rounded-sm border-black m-auto"
-              type="text"
-              required
-              placeholder="Enter session name"
-              value={sessionName}
-              onChange={(e) => {
-                setSessionName(e.target.value);
-                readNames(e.target.value);
-                //find session and display information
-              }}
-            />
+          <div className="justify-center w-full mx-auto">
+            <label className="inline-block w-full  mx-auto text-center">
+              Session Name:{" "}
+              <input
+                className="border-2 text-center rounded-sm  m-auto"
+                type="text"
+                required
+                placeholder="Enter session name"
+                value={sessionName}
+                onChange={(e) => {
+                  setSessionName(e.target.value);
+                  readNames(e.target.value);
+                  //find session and display information
+                }}
+              />
+            </label>
           </div>
           <div className="text-center text-black text-sm">
             Select Study:
@@ -165,8 +170,14 @@ export default function Home() {
               className="m-2"
             />
           </div>
-          <div className="grid grid-cols-3  mx-auto my-auto">
-            <BarChart _title={"chart"} labels={labels} dataset={dataset} />
+          <div className="flex flex-col mx-auto my-auto">
+            <BarChart
+              _title={"chart"}
+              labels={labels}
+              dataset={dataset}
+              modelChart={modelChart}
+              charts={charts}
+            />
           </div>
         </div>
       </div>

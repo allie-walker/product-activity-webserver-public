@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useRef, useCallback } from "react";
+import { ArrowDownTrayIcon } from "@heroicons/react/24/outline";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -9,7 +10,6 @@ import {
   Legend,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
-import { faker } from "@faker-js/faker";
 
 ChartJS.register(
   CategoryScale,
@@ -27,7 +27,16 @@ const charts = [
   "Antifungal Activity",
   "Antitumor or Cytotoxic Activity",
 ];
-export function BarChart({ _title, labels, dataset }) {
+export function BarChart({ _title, labels, dataset, modelChart, charts }) {
+  let ref = useRef(null);
+
+  const exportImage = useCallback(() => {
+    const imageLink = document.createElement("a");
+    imageLink.download =
+      _title + modelChart.map((val) => charts[val]) + "chart.png";
+    imageLink.href = ref.current.toBase64Image();
+    imageLink.click();
+  });
   const options = {
     responsive: true,
     scales: {
@@ -54,5 +63,16 @@ export function BarChart({ _title, labels, dataset }) {
     datasets: dataset,
   };
 
-  return <Bar options={options} data={data} />;
+  return (
+    <div className="w-full h-full flex justify-center">
+      <Bar ref={ref} options={options} data={data} redraw={true} />
+
+      <div className="w-full mx-auto m-8">
+        <ArrowDownTrayIcon
+          onClick={exportImage}
+          className="cursor-pointer w-5"
+        />
+      </div>
+    </div>
+  );
 }
