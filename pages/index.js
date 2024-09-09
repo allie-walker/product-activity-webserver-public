@@ -11,9 +11,9 @@ import FormData from 'form-data';
 
 export default function Home() {
   const [page, setPage] = useState("Home");
-  const [sessionName, setSessionName] = useState("");
+  //const [sessionName, setSessionName] = useState("");
 
-  const [versions, setVersions] = useState({ antiSMASH: "", RGI: "" }); #not sure I need this two lines?
+  const [versions, setVersions] = useState({ antiSMASH: "", RGI: "" }); //not sure I need this two lines?
   const [sessionEmail, setSessionEmail] = useState("");
   var formData = new FormData()
   return (
@@ -25,11 +25,11 @@ export default function Home() {
         <About />
         <UploadSection
           page={page}
-          doc={doc}
-          setDoc={setDoc}
-          sessionName={sessionName}
-          setSessionName={setSessionName}
-		  formData={formData}
+          //doc={doc}
+          //setDoc={setDoc}
+          //sessionName={sessionName}
+          //setSessionName={setSessionName}
+		  //formData={formData}
         />
         <SessionInfoSection page={page} />
 		<Test page={page} />
