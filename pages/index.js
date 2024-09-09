@@ -11,19 +11,18 @@ import FormData from 'form-data';
 
 export default function Home() {
   const [page, setPage] = useState("Home");
-  const [doc, setDoc] = useState([0]);
   const [sessionName, setSessionName] = useState("");
+
+  const [versions, setVersions] = useState({ antiSMASH: "", RGI: "" }); #not sure I need this two lines?
+  const [sessionEmail, setSessionEmail] = useState("");
   var formData = new FormData()
   return (
     <div className="font-inter w-screen flex flex-col justify-center h-screen ">
       <div className="relative w-[80vw] h-[80vh] bg-white shadow-xl mx-auto border-1 rounded-xl flex flex-row">
         <Nav page={page} setPage={setPage} />
-        {page === "Home" ? (
-          <>
-            <About />
-          </>
-        ) : null}
 
+
+        <About />
         <UploadSection
           page={page}
           doc={doc}

@@ -1,3 +1,4 @@
+
 import React, { useRef, useEffect } from "react";
 import axios from "axios";
 import FormData from 'form-data';
@@ -60,14 +61,16 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, formDat
         page !== "Upload" ? "hidden" : ""
       } flex flex-col w-[70%] lg:w-[55%] overflow-hidden`}
     >
-      <h1 className="inline-block p-5 text-center text-3xl ml-0 mt-0 mr-4 mb-4 text-slate-800 font-bold cursor-pointer">
+      <h1 className="inline-block p-5 text-center text-3xl ml-0 mt-0 mr-4  text-slate-800 font-bold cursor-pointer">
         <div className="inline ">Upload Documents</div>
       </h1>
+
       
       <form className="overflow-y-scroll pb-5"  action="api/submit" method="POST" encType="multipart/form-data"> 
 	    <div className="flex justify-center w-full">
+
         <input
-          className="border-2 w-[50%] text-center rounded-sm m-4 border-black"
+          className="border-2 w-[50%] text-center rounded-sm border-black m-auto"
           type="text"
           required
 		  id="SessionName"
@@ -76,11 +79,28 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, formDat
           value={sessionName}
           onChange={(e) => {
             setSessionName(e.target.value);
+
+            readNames(e.target.value);
+            //find session and display information
+          }}
+        />
+
+        <input
+          className="border-2 w-[50%] text-center rounded-sm border-black mx-auto my-4"
+          type="text"
+          placeholder="Email (optional)"
+          value={sessionEmail}
+          onChange={(e) => {
+            setSessionEmail(e.target.value);
+            readNames(e.target.value);
+            //find session and display information
+
           }}
 		  onBlur={onSessionChange}
         />
       </div>
-        <div className="mx-auto flex flex-col md:flex-row justify-center md:gap-x-10 w-full md:w-[70%]">
+
+      <div className="mx-auto flex flex-col md:flex-row justify-center md:gap-x-10 w-full md:w-[70%]">
           <div
             className="hover:scale-[107%] cursor-pointer mx-auto md:float-left w-[140px] text-center bg-green-500 border-2 rounded-md text-white px-4 inline-block"
             onClick={() => {
@@ -101,10 +121,10 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, formDat
           </div>
         </div>
 
-        <div className="mt-5 w-full flex flex-row">
-          <div className="text-center mx-auto">
-            GenBank Files
-            {doc.map((k, index) => {
+      <div className="text-center w-full flex flex-row justify-center">
+        <div className="w-[40%] mx-auto flex flex-col">
+          Genbank Files
+          {doc.map((k, index) => {
               return (
                 <div className="my-4 mx-auto">
                   <input
@@ -115,25 +135,81 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, formDat
                     type="file"
                     accept=".gbk"
                   ></input>
-                </div>
+                  </div>
               );
             })}
+          <div>
+            <h1>antiSMASH Version</h1>
+            <div
+              className="flex justify-between space-x-0.5 max-w-100px mx-auto"
+              onChange={handleChange}
+            >
+              <label>
+                <input
+                  type="radio"
+                  name="antiSMASH"
+                  value="4"
+                  className="mr-1"
+                />
+                4
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="antiSMASH"
+                  value="5"
+                  className="mr-1"
+                />
+                5
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="antiSMASH"
+                  value="6"
+                  className="mr-1"
+                />
+                6
+              </label>
+            </div>
           </div>
-
-          <div className="text-center mx-auto">
-            RGI Files
+        </div>
+        <div className="w-[40%] mx-auto flex flex-col">
+          <div>RX Files</div>
+          <div>
+            <h1>RGI Version</h1>
             {doc.map((k) => (
               <div className="m-4 mx-auto">
+             ))}
 				  <input className="w-[70%]" type="file" accept=".txt" name={'rgiFile_' + k}   />
               </div>
-            ))}
+              <label>
+                <input type="radio" name="RGI" value="3" className="mr-1" />3
+              </label>
+              <label>
+                <input type="radio" name="RGI" value="5" className="mr-1" />5
+              </label>
+              <label>
+                <input type="radio" name="RGI" value="none" className="mr-1" />
+                none
+              </label>
+            </div>
+
           </div>
+        </div>
+      </div>
+      <form className="overflow-y-scroll pb-5">
+        <div className="mt-5 w-[90%] mx-auto flex flex-col">
+          {inputList.map((k, index) => {
+            return <FileComponent handleEvent={handleEvent} index={index} />;
+          })}
         </div>
 
         <div className="w-full text-center">
           <input
             className="hover:scale-[107%] cursor-pointer text-center mx-auto px-4 bg-black border-2 rounded-md text-white"
             type="submit"
+
 			//onClick={onFormSubmit}
 			//onClick={
 				
@@ -148,6 +224,7 @@ function UploadSection({ page, doc, setDoc, sessionName, setSessionName, formDat
                 //return a + b;
               //})
             //}
+
           ></input>
         </div>
       </form>

@@ -10,7 +10,7 @@ function Nav({ page, setPage }) {
       <h1 className="inline-block p-5 text-center text-xl xl:text-2xl ml-0 mt-3 mr-2 md:mr-4 mb-4 text-slate-800 font-bold cursor-pointer">
         <div className="inline text-white">Walker</div>
         <div className="text-sm xl:text-lg inline-block  mt-2 text-slate-300">
-          LABS
+          LAB
         </div>
       </h1>
       <NavItems page={page} setPage={setPage} />
