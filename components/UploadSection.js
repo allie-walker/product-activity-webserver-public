@@ -201,7 +201,7 @@ function UploadSection({ page, doc, setDoc, sessionName, sessionEmail, setSessio
         <div
           className="hover:scale-[107%] cursor-pointer mx-auto md:float-left w-[140px] text-center bg-green-500 border-2 rounded-md text-white px-4 inline-block"
           onClick={() => {
-            setDoc([...doc, 1]);
+             setInputList([...inputList, { antiSmash: null, RX: null }]);
           }}
         >
           Add Files
@@ -210,7 +210,7 @@ function UploadSection({ page, doc, setDoc, sessionName, sessionEmail, setSessio
           className="hover:scale-[107%] cursor-pointer mx-auto md:float-right w-[140px] text-center bg-red-500 border-2 rounded-md text-white px-4 inline-block"
           onClick={() => {
             if (inputList.length > 1) {
-              setDoc([...doc].slice(0, -1));
+              setInputList([...inputList].slice(0, -1));
             }
           }}
         >
