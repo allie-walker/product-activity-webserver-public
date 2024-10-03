@@ -32,6 +32,88 @@ function UploadSection({ page, doc, setDoc, sessionName, sessionEmail, setSessio
     checkNames();
   }
   
+  function readNames(name) {
+    if (sessionName.length === 0) {
+      setInvalid(true);
+      return true;
+    }
+    const invalidStr = [
+      "SELECT",
+      "DELETE",
+      ";",
+      "DROP",
+      "TRUNCATE",
+      "COMMIT",
+      "GRANT ALL",
+      "CREATE",
+      "REPLACE",
+    ];
+    if (invalidStr.some((v) => name.toUpperCase().includes(v))) {
+      console.log(name);
+      setInvalid(true);
+      return true;
+    }
+    if (invalidStr.some((v) => name.toUpperCase().includes(v))) {
+      setInvalid(true);
+      return true;
+    }
+  }
+  
+  function checkNames() {
+    if (sessionName.length === 0) {
+      setInvalid(true);
+      return true;
+    }
+    const invalidStr = [
+      "SELECT",
+      "DELETE",
+      ";",
+      "DROP",
+      "TRUNCATE",
+      "COMMIT",
+      "GRANT ALL",
+      "CREATE",
+      "REPLACE",
+    ];
+    if (invalidStr.some((v) => sessionName.toUpperCase().includes(v))) {
+      console.log(sessionName);
+      setInvalid(true);
+      return true;
+    }
+    if (invalidStr.some((v) => sessionEmail.toUpperCase().includes(v))) {
+      setInvalid(true);
+      return true;
+    }
+
+    const fileNames = ["antiSmash", "RX"];
+    for (let idx = 0; idx < inputList.length; ++idx) {
+      for (let jdx = 0; jdx < fileNames.length; ++jdx) {
+        if (jdx === 0 && !inputList[idx][fileNames[jdx]]) {
+          setInvalid(true);
+          return true;
+        }
+        if (
+          inputList[idx][fileNames[jdx]] &&
+          invalidStr.some((v) =>
+            inputList[idx][fileNames[jdx]].name.toUpperCase().includes(v)
+          )
+        ) {
+          setInvalid(true);
+          return true;
+        }
+        if (
+          inputList[idx][fileNames[jdx]] !== null &&
+          inputList[idx][fileNames[jdx]].size > MAX_SIZE
+        ) {
+          setInvalid(true);
+          return true;
+        }
+      }
+    }
+    setInvalid(false);
+    return false;
+    // for ()
+  }
   
   
   const onSessionChange = async () => {
