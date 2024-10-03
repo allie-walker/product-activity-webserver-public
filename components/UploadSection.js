@@ -6,7 +6,7 @@ import PropTypes from "prop-types";
 import FileComponent from "./FileComponent";
 
 
-function UploadSection({ page, doc, setDoc, sessionName, sessionEmail, setSessionName, formData }) {
+function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, sessionEmail, setSessionName, formData }) {
   var docNew = [1];
   const MEGABYTE = 1024;
   const MBS = 100;
