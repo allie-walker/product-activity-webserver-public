@@ -3,6 +3,7 @@ import Link from "next/link";
 export const NavItems = ({ page, setPage }) => {
   return (
     <div className=" flex flex-col absolute mt-28 justify-center w-[30%] lg:w-[15%] text-lg">
+
       <Link href="/">
         <div
           onClick={() => setPage("Home")}
@@ -33,6 +34,7 @@ export const NavItems = ({ page, setPage }) => {
           Result
         </div>
       </Link>
+
     </div>
   );
 };
