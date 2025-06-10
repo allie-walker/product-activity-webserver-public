@@ -1,3 +1,4 @@
+'use client';
 
 import React, { useRef, useEffect,useState } from "react";
 import axios from "axios";
@@ -13,6 +14,7 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
   const MAX_SIZE = MBS * MEGABYTE;
   const [invalid, setInvalid] = useState(false);
   const [inputList, setInputList] = useState([{ antiSmash: null, RX: null }]);
+  
   function handleChange(event) {
     setVersions((prevVersion) => {
       return {
@@ -21,6 +23,44 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
       };
     });
   }
+  
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    console.log("HERE!")
+	const formData = new FormData();
+	const rgiRadio = document.getElementsByName('RGI');
+	let rgiVersion = "";
+	for (let i = 0; i < rgiRadio.length; i++) {
+		console.log(rgiRadio[i].checked)
+		if (rgiRadio[i].checked) {
+			rgiVersion = rgiRadio[i].value;
+			break;
+		}
+	}
+	let antismashVersion = "";
+	const antismashRadio = document.getElementsByName('antiSMASH');
+	for (let i = 0; i < antismashRadio.length; i++) {
+		console.log(antismashRadio[i].checked)
+		if (antismashRadio[i].checked) {
+			antismashVersion = antismashRadio[i].value;
+			break;
+		}
+	}
+	console.log("RGI version");
+	console.log(rgiVersion);
+	console.log("antiSMASH version");
+	console.log(antismashVersion);
+	console.log("input list");
+	console.log(inputList[0]);
+	console.log(sessionName);
+	formData.append('rgiVersion', rgiVersion);
+	formData.append('antismashVersion', antismashVersion);
+	formData.append('inputList', inputList);
+	formData.append('sessionName', sessionName)
+	formData.append('sessionEmail',sessionEmail)
+  };
+  
+  
   function handleEvent(event, index) {
     const name = event.target.name;
     const file = event.target.files[0];
@@ -112,7 +152,6 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
     }
     setInvalid(false);
     return false;
-    // for ()
   }
   
   
@@ -126,11 +165,12 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
   }
   
   const onFileChange = async () => {
+	  console.log("adding file to form")
+	  console.log(event.target.name)
 	  if (!event.target.files?.length) {
       return;
     }
-	console.log("adding file to form")
-	console.log(event.target.name)
+	
 	//formData.append(event.target.name, event.target.files[0])
 	//TODO: check if file is ok?
 	//TODO: check if file already exists
@@ -164,9 +204,9 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
       } flex flex-col w-[70%] lg:w-[55%] overflow-hidden`}
     >
       <h1 className="inline-block p-5 text-center text-3xl ml-0 mt-0 mr-4  text-slate-800 font-bold cursor-pointer">
-        <div className="inline ">Upload Documents</div>
+        <div className="inline ">Upload Files</div>
       </h1>
-	  <form className="overflow-y-scroll pb-5"  action="api/submit" method="POST" encType="multipart/form-data"> 
+	  <form className="overflow-y-scroll pb-5"  onSubmit={handleSubmit}> 
       <div className="flex justify-center w-full flex-col">
 	  
         <input
@@ -180,7 +220,7 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
           onChange={(e) => {
             setSessionName(e.target.value);
             readNames(e.target.value);
-            //find session and display information
+            //TODO find session and display information
           }}
         />
 
@@ -232,6 +272,7 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
                   name="antiSMASH"
                   value="4"
                   className="mr-1"
+				  required
                 />
                 4
               </label>
@@ -251,7 +292,7 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
                   value="6"
                   className="mr-1"
                 />
-                6
+                6-8
               </label>
             </div>
           </div>
@@ -278,8 +319,6 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
           </div>
         </div>
       </div>
-	  </form>
-      <form className="overflow-y-scroll pb-5">
         <div className="mt-5 w-[90%] mx-auto flex flex-col">
           {inputList.map((k, index) => {
             return <FileComponent handleEvent={handleEvent} index={index} />;
@@ -287,135 +326,16 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
         </div>
 
         <div className="w-full text-center">
-          <input
-            className="hover:scale-[107%] cursor-pointer text-center mx-auto px-4 bg-black border-2 rounded-md text-white"
-            type="submit"
-            disabled={invalid}
-          ></input>
+          <button
+          type="submit"
+          className="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800"
+          >
+          Submit
+        </button>
         </div>
-      </form>
+      </form> 
     </div>
   );
 }
-  
-  // return (
 
-
-
-      // <div className="text-center w-full flex flex-row justify-center">
-        // <div className="w-[40%] mx-auto flex flex-col">
-          // Genbank Files
-          // {doc.map((k, index) => {
-              // return (
-                // <div className="my-4 mx-auto">
-                  // <input
-                    // className="w-[70%]"
-					// required
-                    // name={'gbkFile_' + index}
-                    // required
-                    // type="file"
-                    // accept=".gbk"
-                  // ></input>
-                  // </div>
-              // );
-            // })}
-          // <div>
-            // <h1>antiSMASH Version</h1>
-            // <div
-              // className="flex justify-between space-x-0.5 max-w-100px mx-auto"
-              // onChange={handleChange}
-            // >
-              // <label>
-                // <input
-                  // type="radio"
-                  // name="antiSMASH"
-                  // value="4"
-                  // className="mr-1"
-                // />
-                // 4
-              // </label>
-              // <label>
-                // <input
-                  // type="radio"
-                  // name="antiSMASH"
-                  // value="5"
-                  // className="mr-1"
-                // />
-                // 5
-              // </label>
-              // <label>
-                // <input
-                  // type="radio"
-                  // name="antiSMASH"
-                  // value="6"
-                  // className="mr-1"
-                // />
-                // 6
-              // </label>
-            // </div>
-          // </div>
-        // </div>
-		
-        //<div className="w-[40%] mx-auto flex flex-col">
-         // <div>RX Files</div>
-          //<div>
-            //<h1>RGI Version</h1>
-            //{doc.map((k) => (
-             // <div className="m-4 mx-auto">
-             //))}
-			 
-				//  <input className="w-[70%]" type="file" accept=".txt" name={'rgiFile_' + k}   />
-              //</div>
-              //<label>
-               // <input type="radio" name="RGI" value="3" className="mr-1" />
-              //</label>
-             // <label>
-               // <input type="radio" name="RGI" value="5" className="mr-1" />
-              //</label>
-              //<label>
-                //<input type="radio" name="RGI" value="none" className="mr-1" />
-                //none
-              //</label>
-            //</div>
-
-          //</div>
-        //</div>
-      //</div>
-      //<form className="overflow-y-scroll pb-5">
-        //<div className="mt-5 w-[90%] mx-auto flex flex-col">
-          //{inputList.map((k, index) => {
-            //return <FileComponent handleEvent={handleEvent} index={index} />;
-          //})}
-        //</div>
-
-        //<div className="w-full text-center">
-          //<input
-            //className="hover:scale-[107%] cursor-pointer text-center mx-auto px-4 bg-black border-2 rounded-md text-white"
-            //type="submit"
-
-			//onClick={onFormSubmit}
-			//onClick={
-				
-				//let formData = new FormData();
-			//}
-            //disabled={
-              //doc.reduce(function (a, b) {
-                //return a + b;
-              //}, 0) *
-              //docNew.reduce(function (a, b) {
-				//console.log("HERE2")
-                //return a + b;
-              //})
-            //}
-
-          //></input>
-        //</div>
-      //</form>
-    //</div>
-  //);
-//}
-
-//function handleFileUpload(e){
-	//console.log(event.target.value);
-//}
 export default UploadSection;
