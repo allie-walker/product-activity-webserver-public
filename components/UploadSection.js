@@ -53,6 +53,20 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
 	console.log("input list");
 	console.log(inputList[0]);
 	console.log(sessionName);
+	//check if any RGI files were uploaded
+	let rgiUploaded = false;
+	for (let i = 0; i <inputList.length; i ++){
+		if (inputList[i]["RX"] != null){
+			rgiUploaded = true;
+			break;
+		}
+	}
+	
+	if (rgiUploaded && (rgiVersion == "" || rgiVersion == "none")){
+		window.alert("Please select an RGI version when uploading RGI files");
+	}
+	//TODO add alert if only some RGI files are uploaded
+	//TODO add alert if RGI version other than none selected but no RGI files uploaded
 	formData.append('rgiVersion', rgiVersion);
 	formData.append('antismashVersion', antismashVersion);
 	formData.append('inputList', inputList);
@@ -309,7 +323,7 @@ function UploadSection({ page, doc, setDoc, sessionName, versions, setVersions, 
                 <input type="radio" name="RGI" value="3" className="mr-1" />3
               </label>
               <label>
-                <input type="radio" name="RGI" value="5" className="mr-1" />5
+                <input type="radio" name="RGI" value="5" className="mr-1" />5-6
               </label>
               <label>
                 <input type="radio" name="RGI" value="none" className="mr-1" />
