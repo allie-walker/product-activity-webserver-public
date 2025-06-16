@@ -27,7 +27,8 @@
     "react-chartjs-2": "^5.2.0",
     "react-dom": "17.0.2",
     "tailwind-scrollbar-hide": "^1.1.7",
-    "tailwindcss-font-inter": "^3.0.1"
+    "tailwindcss-font-inter": "^3.0.1",
+    "uuid": "^11.1.0"
   },
   "devDependencies": {
     "@faker-js/faker": "^7.6.0",

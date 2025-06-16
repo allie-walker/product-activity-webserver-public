@@ -4,23 +4,36 @@ import Head from "next/head";
 import Nav from "../components/Nav";
 import SessionInfoSection from "../components/SessionInfoSection";
 import FileComponent from "../components/FileComponent";
+import { v4 as uuidv4 } from "uuid"; // at top
 
 export default function Upload() {
   const [page, setPage] = useState("Upload");
   const [sessionName, setSessionName] = useState("");
   const [sessionEmail, setSessionEmail] = useState("");
-  const [versions, setVersions] = useState({ antiSMASH: "", RGI: "" });
-  const [inputList, setInputList] = useState([{ antiSmash: null, RX: null }]);
+  const [inputList, setInputList] = useState([
+    { id: uuidv4(), antiSmash: null, RX: null },
+  ]);
   const [invalid, setInvalid] = useState(false);
+  const [rgiVersion, setRgiVersion] = useState("none");
+  const [antismashVersion, setAntismashVersion] = useState("none");
 
   const MEGABYTE = 1024;
   const MAX_SIZE = 100 * MEGABYTE;
 
   function handleChange(event) {
-    setVersions((prev) => ({
-      ...prev,
-      [event.target.name]: event.target.value,
-    }));
+    const { name, value } = event.target;
+    if (name === "RGI") {
+      setRgiVersion(value);
+      if (value === "none") {
+        const clearedList = inputList.map((item) => ({
+          ...item,
+          RX: null,
+        }));
+        setInputList(clearedList);
+      }
+    } else if (name === "antiSMASH") {
+      setAntismashVersion(value);
+    }
   }
 
   function readNames(name) {
@@ -54,11 +67,7 @@ export default function Upload() {
   async function handleSubmit(event) {
     event.preventDefault();
     const formData = new FormData();
-
-    const rgiVersion =
-      document.querySelector('input[name="RGI"]:checked')?.value || "";
-    const antiSMASHVersion =
-      document.querySelector('input[name="antiSMASH"]:checked')?.value || "";
+    console.log(inputList);
 
     if (
       inputList.some((item) => item.RX !== null) &&
@@ -67,8 +76,12 @@ export default function Upload() {
       return alert("Please select an RGI version when uploading RGI files");
     }
 
+    if (inputList.some((item) => item.RX == null) && rgiVersion !== "none") {
+      return alert("Please add associated RGI file, or select none");
+    }
+
     formData.append("rgiVersion", rgiVersion);
-    formData.append("antismashVersion", antiSMASHVersion);
+    formData.append("antismashVersion", antismashVersion);
     formData.append("sessionName", sessionName);
     formData.append("sessionEmail", sessionEmail);
     formData.append("inputList", JSON.stringify(inputList));
@@ -79,36 +92,18 @@ export default function Upload() {
     console.log("Submitted", formData);
   }
 
-  function handleEvent(event, index) {
+  function handleFileChange(event, index) {
     const list = [...inputList];
     list[index][event.target.name] = event.target.files[0];
     setInputList(list);
   }
 
-  //formData.append(event.target.name, event.target.files[0])
-  //TODO: check if file is ok?
-  //TODO: check if file already exists
-
-  //Array.from(event.target.files).forEach((file) => {
-  //console.log(event.target.name)
-  //console.log(event)
-  //TODO: Figure out how to get index here
-  //formData.append(event.target.name, file);
-  //formData.append("test", "test!");
-  //console.log(formData)
-  //});
-  //formRef.current?.reset();
-  //console.log("ONCHANGE CALLED")
-  //const config = {
-  //headers: { 'content-type': 'multipart/form-data' },
-  //onUploadProgress: (event) => {
-  //console.log(Current progress:, Math.round((event.loaded * 100) / event.total));
-  //},
-  //};
-  //TODO: check if file is ok
-  //const response = await axios.post('/api/submit', formData, config);
-
-  //console.log('response', response.data);
+  function handleDeleteFile(indexToDelete) {
+    console.log(indexToDelete);
+    setInputList((prevList) =>
+      prevList.filter((_, idx) => idx !== indexToDelete)
+    );
+  }
 
   return (
     <div className="font-inter w-screen flex flex-col justify-center h-screen">
@@ -142,20 +137,14 @@ export default function Upload() {
                 <button
                   type="button"
                   onClick={() =>
-                    setInputList([...inputList, { antiSmash: null, RX: null }])
+                    setInputList([
+                      ...inputList,
+                      { id: uuidv4(), antiSmash: null, RX: null },
+                    ])
                   }
                   className="bg-green-500 text-white px-4 py-2 rounded"
                 >
                   Add Files
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    inputList.length > 1 && setInputList(inputList.slice(0, -1))
-                  }
-                  className="bg-red-500 text-white px-4 py-2 rounded"
-                >
-                  Remove Files
                 </button>
               </div>
 
@@ -169,6 +158,7 @@ export default function Upload() {
                         name="antiSMASH"
                         value={v}
                         onChange={handleChange}
+                        checked={antismashVersion === v}
                         required
                       />{" "}
                       {v}
@@ -184,6 +174,7 @@ export default function Upload() {
                         name="RGI"
                         value={v}
                         onChange={handleChange}
+                        checked={rgiVersion === v}
                       />{" "}
                       {v}
                     </label>
@@ -192,11 +183,13 @@ export default function Upload() {
               </div>
 
               <div className="mt-5">
-                {inputList.map((_, index) => (
+                {inputList.map((item, index) => (
                   <FileComponent
-                    key={index}
-                    handleEvent={handleEvent}
+                    rgi={rgiVersion}
+                    key={item.id}
                     index={index}
+                    handleFileChange={handleFileChange}
+                    handleDeleteFile={handleDeleteFile}
                   />
                 ))}
               </div>
