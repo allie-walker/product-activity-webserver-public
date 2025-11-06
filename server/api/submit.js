@@ -14,8 +14,7 @@ export const config = {
 
 app.use(bodyParser.urlencoded({ extended: true }));
 
-import nextConnect from 'next-connect';
-import multer from 'multer';
+
 
 
 

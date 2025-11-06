@@ -85,6 +85,8 @@ if args.antismash_version == "5":
     antismash_version = 5
 elif args.antismash_version == "4":
     antismash_version = 4
+elif args.antismash_version == "6":
+    antismash_version = 6
 elif args.antismash_version == None:
     antismash_version = 5
 else:
@@ -94,18 +96,22 @@ else:
 database_version = 1
 #TODO: add parsing for different database versions
 
+
     
 #check validity of files and directories given by user
-if not tools.checkIfFileExists(antismash_infilename, "antismash"):
-    exit()
-if rgi_infilename is not None and rgi_version != 0 and tools.checkIfFileExists(rgi_infilename, "rgi"):
-    exit()
+# if not tools.checkIfFileExists(antismash_infilename, "antismash"):
+#     print("ERROR: antismash input file does not exist, please enter a valid file")
+#     exit()
+# if rgi_infilename is not None and rgi_version != 0 and tools.checkIfFileExists(rgi_infilename, "rgi"):
+#     print("ERROR: antismash input file does not exist, please enter a valid file")
+#     exit()
 if not os.path.isdir(out_directory):
     print("ERROR: The given out directory does not exist, please enter a valid directory")
     exit()
 if not os.access(out_directory, os.W_OK):
     print("ERROR: You do not have permission to write to the given output directory, please use a different directory")
     exit()    
+
 
 #figure out appropriate model name
 if antismash_version == 4 and rgi_version == 3 and database_version == 1:
@@ -153,9 +159,12 @@ except:
 #read the antismash input file
 
 try:
-    record = SeqIO.read(open(antismash_infilename, 'rU'),"genbank")
-except:
+    with open(antismash_infilename, "r", encoding="utf-8", newline=None) as handle:
+        record = SeqIO.read(handle, "genbank")
+except Exception as e:
     print("ERROR: error reading antismash output file")
+    print("Exception type:", type(e).__name__)
+    print("Exception message:", str(e))
     exit()
 as_features = record.features
 rgi_infile = None
@@ -187,6 +196,9 @@ if write_features:
     for f in test_features[0]:
         test_features_out.write(str(f)+",")
     test_features_out.close()
+
+print ("hello2")
+
 
 
 #Load appropriate pretrained model
@@ -226,6 +238,8 @@ except:
 
 #TODO: make more machine readable for webserver
 #print the results
+print ("hello3")
+
 if not args.webserver_output:
     print("probabilities of antibacterial activity:")
     print("tree classifier: " + str(tree_bacterial_prob[0,1])  + " logistic regression classifier: " + str(log_bacterial_prob[0,1]) + " svm classifier: " + str(svm_bacterial_prob[0,1]))

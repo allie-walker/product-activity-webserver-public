@@ -85,11 +85,40 @@ export default function Upload() {
     formData.append("sessionName", sessionName);
     formData.append("sessionEmail", sessionEmail);
     formData.append("inputList", JSON.stringify(inputList));
-    // TODO: append actual files if needed
 
-    // Example: send to /api/upload
-    // await fetch("/api/upload", { method: "POST", body: formData });
-    console.log("Submitted", formData);
+    inputList.forEach((item, index) => {
+      if (item.antiSmash) {
+        formData.append(`gbkFile_${index}`, item.antiSmash);
+      }
+
+      if (item.RX) {
+        formData.append(`rgiFile_${index}`, item.RX);
+      }
+    });
+
+    for (let [key, value] of formData.entries()) {
+      console.log(`${key}:`, value);
+    }
+
+    try {
+      const response = await fetch("http://localhost:3001/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log("✅ Upload successful:", data);
+
+      // You can use data to update the UI:
+      // setResult(data.prediction) or navigate to a results page
+    } catch (error) {
+      console.error("❌ Upload failed:", error);
+      alert("An error occurred during upload. Please try again.");
+    }
   }
 
   function handleFileChange(event, index) {
