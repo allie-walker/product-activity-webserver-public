@@ -2,6 +2,7 @@
 import express from "express";
 import multer from "multer";
 import { spawn } from "child_process";
+import Prediction from "../models/Prediction.js";
 
 import fs from "fs";
 import path from "path";
@@ -12,89 +13,162 @@ if (!fs.existsSync(outputDir)) {
 }
 
 const router = express.Router();
-const uploadDir = path.resolve("uploads");
-
+const uploadDir = "uploads";
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    // keep original name, ensure safe filename
-    const ext = path.extname(file.originalname) || ".gbk";
-    const base = path.basename(file.originalname, ext).replace(/\s+/g, "_");
-    cb(null, `${base}_${Date.now()}${ext}`);
-  },
-});
+const upload = multer({ dest: uploadDir });
 
-const upload = multer({ storage });
 router.post("/", upload.any(), async (req, res) => {
   console.log("Received form data:");
   console.log("Body:", req.body);
   console.log("Files:", req.files);
 
-  const gbkFile = req.files.find((f) => f.fieldname.includes("gbkFile_"))?.path;
-  const rgiFile = req.files.find((f) => f.fieldname.includes("rgiFile_"))?.path;
+  const inputList = JSON.parse(req.body.inputList || "[]");
 
-  if (!gbkFile) {
-    return res.status(400).json({ error: "GBK file is required" });
+  if (inputList.length === 0) {
+    return res.status(400).json({ error: "No files provided" });
   }
-  const args = [
-    "--rgi_results",
-    rgiFile,
-    "--output",
-    ".",
-    "--seed",
-    "1",
-    "--no_SSN",
-    "--antismash_version",
-    req.body.antismashVersion || "6",
-    "--rgi_version",
-    req.body.rgiVersion || "none",
-    gbkFile,
-  ];
 
-  const pythonPath = "venv/bin/python";
+  const sessionName = req.body.sessionName;
+  const antismashVersion = req.body.antismashVersion || "6";
+  const rgiVersion = req.body.rgiVersion || "none";
 
-  console.log(
-    "Running:",
-    pythonPath,
-    "model/cluster_function_prediction.py",
-    args.join(" ")
-  );
+  // Process each file pair
+  const fileResults = [];
 
-  const python = spawn(
-    pythonPath,
-    ["-u", "model/cluster_function_prediction.py", ...args],
-    { shell: true, stdio: "pipe" }
-  );
-  process.on("exit", () => python.kill());
-  process.on("SIGINT", () => python.kill());
-  process.on("SIGTERM", () => python.kill());
+  for (let i = 0; i < inputList.length; i++) {
+    const gbkFile = req.files.find((f) => f.fieldname === `gbkFile_${i}`);
+    const rgiFile = req.files.find((f) => f.fieldname === `rgiFile_${i}`);
 
-  let output = "";
-  let errorOutput = "";
-
-  python.stdout.on("data", (data) => {
-    const text = data.toString();
-    output += data.toString();
-    console.log("[PYTHON STDOUT]", text); // <-- live console log
-  });
-
-  python.stderr.on("data", (data) => {
-    const text = data.toString();
-    console.error("[PYTHON STDERR]", text); // <-- live console log
-    errorOutput += data.toString();
-  });
-
-  python.on("close", (code) => {
-    if (code !== 0) {
-      console.error("Python error:", errorOutput);
-      return res
-        .status(500)
-        .json({ error: "Python script failed", details: errorOutput });
+    if (!gbkFile) {
+      console.warn(`No GBK file found for index ${i}`);
+      continue;
     }
-    res.json({ message: "Prediction complete", result: output.trim() });
-  });
+
+    const originalFileName = gbkFile.originalname || `file_${i}`;
+
+    const args = [
+      "--rgi_results",
+      rgiFile ? rgiFile.path : "",
+      "--output",
+      ".",
+      "--seed",
+      "1",
+      "--no_SSN",
+      "--webserver_output",
+      "--antismash_version",
+      antismashVersion,
+      "--rgi_version",
+      rgiVersion,
+      gbkFile.path,
+    ];
+
+    const pythonPath = "venv/bin/python";
+
+    console.log(
+      `Processing file ${i + 1}/${inputList.length}: ${originalFileName}`
+    );
+
+    try {
+      const result = await runPythonScript(pythonPath, args);
+      fileResults.push({
+        fileName: originalFileName,
+        results: result,
+      });
+    } catch (error) {
+      console.error(`Error processing file ${originalFileName}:`, error);
+      return res.status(500).json({
+        error: `Failed to process file: ${originalFileName}`,
+        details: error.message,
+      });
+    }
+  }
+
+  // Save all results to database
+  try {
+    const newPrediction = new Prediction({
+      sessionName,
+      email: req.body.sessionEmail,
+      files: fileResults,
+    });
+
+    await newPrediction.save();
+    console.log("Saved prediction with", fileResults.length, "files");
+
+    res.status(201).json({
+      message: "Predictions saved",
+      data: newPrediction,
+    });
+  } catch (error) {
+    console.error("Error saving prediction:", error);
+    res.status(500).json({ error: "Failed to save prediction" });
+  }
 });
+
+// Helper function to run Python script and return parsed results
+function runPythonScript(pythonPath, args) {
+  return new Promise((resolve, reject) => {
+    const python = spawn(
+      pythonPath,
+      ["-u", "model/cluster_function_prediction.py", ...args],
+      {
+        shell: true,
+        stdio: "pipe",
+      }
+    );
+
+    let output = "";
+    let errorOutput = "";
+
+    python.stdout.on("data", (data) => {
+      output += data.toString();
+    });
+
+    python.stderr.on("data", (data) => {
+      errorOutput += data.toString();
+    });
+
+    python.on("close", (code) => {
+      if (code !== 0) {
+        reject(new Error(errorOutput || "Python script failed"));
+        return;
+      }
+
+      try {
+        const lines = output.trim().split("\n");
+        const csvLines = lines.slice(2); // Skip "loading pretrained model" and "Success:"
+
+        if (csvLines.length < 6) {
+          reject(new Error("Insufficient output lines from Python script"));
+          return;
+        }
+
+        // Parse 6 CSV lines: antitumor, antibacterial, antigrampos, antigramneg, antieuk, antifungal
+        const results = {
+          antitumor: csvLines[0]
+            .split(",")
+            .map((num) => parseFloat(num.trim())),
+          antibacterial: csvLines[1]
+            .split(",")
+            .map((num) => parseFloat(num.trim())),
+          antigrampos: csvLines[2]
+            .split(",")
+            .map((num) => parseFloat(num.trim())),
+          antigramneg: csvLines[3]
+            .split(",")
+            .map((num) => parseFloat(num.trim())),
+          antieuk: csvLines[4].split(",").map((num) => parseFloat(num.trim())),
+          antifungal: csvLines[5]
+            .split(",")
+            .map((num) => parseFloat(num.trim())),
+        };
+
+        resolve(results);
+      } catch (error) {
+        reject(new Error(`Failed to parse Python output: ${error.message}`));
+      }
+    });
+  });
+}
 
 export default router;

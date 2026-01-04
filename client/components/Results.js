@@ -7,7 +7,7 @@ import { MultiSelect } from "primereact/multiselect";
 import "primereact/resources/primereact.css";
 import "primereact/resources/themes/saga-blue/theme.css";
 
-export default function Home() {
+export default function Home({ results }) {
   const [page, setPage] = useState("Result");
   const [sessionName, setSessionName] = useState("");
   const [versions, setVersions] = useState({ antiSMASH: "", RGI: "" });
@@ -89,6 +89,7 @@ export default function Home() {
     ["29066B", "7D3AC1", "AF4BCE", "DB4CB2", "EB548C"],
   ];
   useEffect(() => {
+    console.log(results);
     const temp = modelChart.map((val, index) => {
       return {
         label: charts[val],

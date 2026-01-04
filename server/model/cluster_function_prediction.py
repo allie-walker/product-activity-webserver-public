@@ -197,48 +197,49 @@ if write_features:
         test_features_out.write(str(f)+",")
     test_features_out.close()
 
-print ("hello2")
-
 
 
 #Load appropriate pretrained model
 try:
-    svm_bacterial, tree_bacterial, log_bacterial = joblib.load(data_path+"trained_models/" + model_name + "_antibacterial.sav")
+    print("loading pretrained model: " + data_path+"updated_models/" + model_name + "_antibacterial.sav")
+
+    svm_bacterial, tree_bacterial, log_bacterial = joblib.load(data_path+"updated_models/" + model_name + "_antibacterial.sav")
+    
     svm_bacterial_prob = svm_bacterial.predict_proba(test_features)
     tree_bacterial_prob = tree_bacterial.predict_proba(test_features)
     log_bacterial_prob = log_bacterial.predict_proba(test_features)
 
-    svm_antieuk, tree_antieuk, log_antieuk = joblib.load(data_path+"trained_models/" + model_name + "_antieuk.sav")
+    svm_antieuk, tree_antieuk, log_antieuk = joblib.load(data_path+"updated_models/" + model_name + "_antieuk.sav")
     svm_antieuk_prob = svm_antieuk.predict_proba(test_features)
     tree_antieuk_prob = tree_antieuk.predict_proba(test_features)
     log_antieuk_prob = log_antieuk.predict_proba(test_features)
 
-    svm_antifungal, tree_antifungal, log_antifungal = joblib.load(data_path+"trained_models/" + model_name + "_antifungal.sav")
+    svm_antifungal, tree_antifungal, log_antifungal = joblib.load(data_path+"updated_models/" + model_name + "_antifungal.sav")
     svm_antifungal_prob = svm_antifungal.predict_proba(test_features)
     tree_antifungal_prob = tree_antifungal.predict_proba(test_features)
     log_antifungal_prob = log_antifungal.predict_proba(test_features)
 
-    svm_antitumor, tree_antitumor, log_antitumor = joblib.load(data_path+"trained_models/" + model_name + "_cytotoxic_antitumor.sav")
+    svm_antitumor, tree_antitumor, log_antitumor = joblib.load(data_path+"updated_models/" + model_name + "_cytotoxic_antitumor.sav")
     svm_antitumor_prob = svm_antitumor.predict_proba(test_features)
     tree_antitumor_prob = tree_antitumor.predict_proba(test_features)
     log_antitumor_prob = log_antitumor.predict_proba(test_features)
     
-    svm_antigramneg, tree_antigramneg, log_antigramneg = joblib.load(data_path+"trained_models/" + model_name + "_antigramneg.sav")
+    svm_antigramneg, tree_antigramneg, log_antigramneg = joblib.load(data_path+"updated_models/" + model_name + "_antigramneg.sav")
     svm_antigramneg_prob = svm_antigramneg.predict_proba(test_features)
     tree_antigramneg_prob = tree_antigramneg.predict_proba(test_features)
     log_antigramneg_prob = log_antigramneg.predict_proba(test_features)
 
-    svm_antigrampos, tree_antigrampos, log_antigrampos = joblib.load(data_path+"trained_models/" + model_name + "_antigrampos.sav")
+    svm_antigrampos, tree_antigrampos, log_antigrampos = joblib.load(data_path+"updated_models/" + model_name + "_antigrampos.sav")
     svm_antigrampos_prob = svm_antigrampos.predict_proba(test_features)
     tree_antigrampos_prob = tree_antigrampos.predict_proba(test_features)
     log_antigrampos_prob = log_antigrampos.predict_proba(test_features)
-except:
+except Exception as e:
+   print("ERROR loading model:", e)
    print("ERROR: could not find pretrained model, make sure all data files are in correct location")
    exit() 
 
 #TODO: make more machine readable for webserver
 #print the results
-print ("hello3")
 
 if not args.webserver_output:
     print("probabilities of antibacterial activity:")
