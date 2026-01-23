@@ -11,7 +11,7 @@ export default function Upload({ setResult = () => {} }) {
   ]);
   const [invalid, setInvalid] = useState(false);
   const [rgiVersion, setRgiVersion] = useState("none");
-  const [antismashVersion, setAntismashVersion] = useState("none");
+  const [antismashVersion, setAntismashVersion] = useState("5");
 
   const MEGABYTE = 1024;
   const MAX_SIZE = 100 * MEGABYTE;
@@ -155,7 +155,116 @@ export default function Upload({ setResult = () => {} }) {
           />
         </div>
 
-        <div className="flex justify-center my-4 gap-5">
+
+        <div className="flex justify-center gap-10 mt-5">
+          <div className="flex flex-col items-center">
+            <h2 className="text-xl font-bold mb-4">antiSMASH Version</h2>
+            <div className="flex gap-4">
+              {["4", "5", "6"].map((v) => (
+                <label key={v} className="flex items-center">
+                  <input
+                    type="radio"
+                    name="antiSMASH"
+                    value={v}
+                    onChange={handleChange}
+                    checked={antismashVersion === v}
+                    required
+                  />{" "}
+                  <span className="ml-2">{v}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center">
+            <h2 className="text-xl font-bold mb-4">RGI Version</h2>
+            <div className="flex gap-4">
+              {["3", "5", "none"].map((v) => (
+                <label key={v} className="flex items-center">
+                  <input
+                    type="radio"
+                    name="RGI"
+                    value={v}
+                    onChange={handleChange}
+                    checked={rgiVersion === v}
+                  />{" "}
+                  <span className="ml-2">{v}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6 flex justify-center gap-10">
+          <div className="flex flex-col items-center">
+            <div className="flex flex-col gap-3 w-[180px]">
+              {inputList.map((item, index) => (
+                <div key={item.id}>
+                  <input
+                    className="hidden"
+                    id={`antiSmash-${index}`}
+                    name="antiSmash"
+                    onChange={(e) => handleFileChange(e, index)}
+                    required
+                    type="file"
+                    accept=".gbk"
+                  />
+                  <label
+                    htmlFor={`antiSmash-${index}`}
+                    className="text-center w-[180px] truncate text-gray-400 hover:text-gray-600 cursor-pointer block"
+                  >
+                    Select antiSMASH file
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center">
+            <div className="flex flex-col gap-3 w-[180px]">
+              {inputList.map((item, index) => (
+                <div key={item.id}>
+                  {rgiVersion === "none" || rgiVersion === "" ? (
+                    <div className="text-center text-gray-400">No RGI version</div>
+                  ) : (
+                    <>
+                      <input
+                        className="hidden"
+                        id={`rgi-${index}`}
+                        name="RX"
+                        onChange={(e) => handleFileChange(e, index)}
+                        type="file"
+                        accept=".txt"
+                      />
+                      <label
+                        htmlFor={`rgi-${index}`}
+                        className="text-center w-[180px] truncate text-gray-400 hover:text-gray-600 cursor-pointer block"
+                      >
+                        Select RGI file
+                      </label>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {inputList.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleDeleteFile(index)}
+                className="bg-red-500 hover:bg-red-600 text-white font-bold w-8 h-8 flex items-center justify-center rounded"
+                title="Delete"
+              >
+                ×
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex justify-center my-4 gap-5 mt-6">
           <button
             type="button"
             onClick={() =>
@@ -170,58 +279,12 @@ export default function Upload({ setResult = () => {} }) {
           </button>
         </div>
 
-        <div className="flex justify-around">
-          <div>
-            <h2>antiSMASH Version</h2>
-            {["4", "5", "6"].map((v) => (
-              <label key={v} className="mr-2">
-                <input
-                  type="radio"
-                  name="antiSMASH"
-                  value={v}
-                  onChange={handleChange}
-                  checked={antismashVersion === v}
-                  required
-                />{" "}
-                {v}
-              </label>
-            ))}
-          </div>
-          <div>
-            <h2>RGI Version</h2>
-            {["3", "5", "none"].map((v) => (
-              <label key={v} className="mr-2">
-                <input
-                  type="radio"
-                  name="RGI"
-                  value={v}
-                  onChange={handleChange}
-                  checked={rgiVersion === v}
-                />{" "}
-                {v}
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-5">
-          {inputList.map((item, index) => (
-            <FileComponent
-              rgi={rgiVersion}
-              key={item.id}
-              index={index}
-              handleFileChange={handleFileChange}
-              handleDeleteFile={handleDeleteFile}
-            />
-          ))}
-        </div>
-
         <div className="text-center mt-4">
           <button
             type="submit"
             className="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800"
           >
-            Submit
+            Submit For Prediction
           </button>
         </div>
       </form>

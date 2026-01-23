@@ -63,8 +63,8 @@ router.post("/", upload.any(), async (req, res) => {
       gbkFile.path,
     ];
 
-    const pythonPath = "venv/bin/python";
-
+    const pythonPath = process.env.PYTHON_PATH;
+    
     console.log(
       `Processing file ${i + 1}/${inputList.length}: ${originalFileName}`
     );
