@@ -10,7 +10,7 @@ export const NavItems = () => {
       <Link to="/">
         <div
           className={`text-center p-8 m-0 border-t-[1px] text-lg cursor-pointer ${
-            isActive("/") ? "bg-white w-[101%]" : "bg-gray-800 text-white"
+            isActive("/") ? "bg-white w-[101%]" : "bg-gray-700 text-white"
           }`}
         >
           Home
@@ -30,7 +30,7 @@ export const NavItems = () => {
           className={`text-center p-8 mt-[1px]  text-lg cursor-pointer ${
             isActive("/results")
               ? "bg-white w-[101%]"
-              : "bg-gray-600 text-white"
+              : "bg-gray-700 text-white"
           }`}
         >
           Result

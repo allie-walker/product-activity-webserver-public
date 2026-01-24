@@ -25,7 +25,7 @@ function AppContent() {
   const page = getPageFromPath(location.pathname);
 
   return (
-    <div className="font-inter w-screen flex flex-col justify-center h-screen ">
+    <div className="font-inter w-screen flex flex-col justify-center h-screen overflow-hidden">
       <div className="relative w-[100vw] h-[100vh] flex flex-row">
         <Nav />
 

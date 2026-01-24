@@ -1,6 +1,5 @@
 import { BarChart } from "../components/BarChart";
-import Nav from "../components/Nav";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 // Constants
 const COLORS = [
@@ -22,33 +21,219 @@ const CLASSIFIER_LABELS = ["Decision Tree", "Logistic Regression", "SVM"];
 export default function Home({ result }) {
   const [page, setPage] = useState("Result");
   const [selectedClassifier, setSelectedClassifier] = useState(0); // 0=tree, 1=logistic, 2=svm
+  const [sessions, setSessions] = useState([]);
+  const [selectedSessionId, setSelectedSessionId] = useState(null);
+  const [currentResult, setCurrentResult] = useState(result);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  if (!result || !result.files || result.files.length === 0) {
+  // Fetch all sessions on mount
+  useEffect(() => {
+    fetchSessions();
+  }, []);
+
+  // Update current result when prop changes
+  useEffect(() => {
+    if (result) {
+      setCurrentResult(result);
+    }
+  }, [result]);
+
+  async function fetchSessions() {
+    try {
+      setLoading(true);
+      const response = await fetch("http://localhost:3000/upload/sessions");
+      if (!response.ok) throw new Error("Failed to fetch sessions");
+      const data = await response.json();
+      setSessions(data.data);
+      setError("");
+    } catch (err) {
+      console.error("Error fetching sessions:", err);
+      setError("Failed to load sessions");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function loadSession(sessionId) {
+    try {
+      setLoading(true);
+      const response = await fetch(`http://localhost:3000/upload/sessions/${sessionId}`);
+      if (!response.ok) throw new Error("Failed to fetch session data");
+      const data = await response.json();
+      setCurrentResult(data.data);
+      setSelectedSessionId(sessionId);
+      setError("");
+    } catch (err) {
+      console.error("Error loading session:", err);
+      setError("Failed to load session data");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Filter sessions based on search query
+  const filteredSessions = sessions.filter((session) =>
+    session.sessionName.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  if (!currentResult || !currentResult.files || currentResult.files.length === 0) {
     return (
-      <div className="font-inter w-screen flex flex-col justify-center h-screen ">
-        <div className="relative w-[100vw] h-[100vh] bg-white shadow-xl mx-auto border-1 rounded-xl flex flex-row">
-          <Nav page={page} setPage={setPage} />
-          <div className="mt-5 w-[60vw] mx-auto my-auto text-center">
-            <p className="text-gray-600">
-              No results available. Please upload files first.
-            </p>
+      <div className="mt-5 w-[60vw] mx-auto pb-5 flex flex-col h-full overflow-hidden">
+        {/* Session Selector */}
+        <div className="text-center mb-4 relative">
+          <div className="flex justify-center">
+            <button
+              onClick={() => setDropdownOpen(!dropdownOpen)}
+              className="text-2xl font-bold text-gray-800 hover:text-blue-600 transition-colors cursor-pointer flex items-center justify-center gap-2"
+            >
+              Select a Session
+              <span className={`text-lg transition-transform ${dropdownOpen ? "rotate-180" : ""}`}>▼</span>
+            </button>
           </div>
+          
+          {/* Dropdown Menu */}
+          {dropdownOpen && (
+            <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 w-80 bg-white border border-gray-300 rounded-lg shadow-lg z-50">
+              {/* Search Input */}
+              <div className="p-3 border-b border-gray-200">
+                <input
+                  type="text"
+                  placeholder="Search sessions..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              {/* Sessions List */}
+              <div className="max-h-64 overflow-y-auto">
+                {filteredSessions.length > 0 ? (
+                  filteredSessions.map((session) => (
+                    <button
+                      key={session._id}
+                      onClick={() => {
+                        loadSession(session._id);
+                        setDropdownOpen(false);
+                        setSearchQuery("");
+                      }}
+                      className="w-full px-4 py-3 text-left hover:bg-blue-50 transition-colors border-b border-gray-200 last:border-b-0"
+                    >
+                      <div className="font-medium text-gray-800">{session.sessionName}</div>
+                      <div className="text-xs text-gray-500">
+                        {new Date(session.createdAt).toLocaleDateString()}
+                      </div>
+                    </button>
+                  ))
+                ) : (
+                  <div className="p-4 text-center text-gray-500 text-sm">
+                    No sessions found
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          <p className="text-gray-500 mt-3">No prediction selected</p>
+        </div>
+
+        {/* Classifier Selection Tabs */}
+        <div className="flex gap-2 mb-6 border-b-2 border-gray-200 justify-center">
+          {CLASSIFIER_LABELS.map((label, index) => (
+            <button
+              key={index}
+              onClick={() => setSelectedClassifier(index)}
+              className={`px-4 py-2 font-semibold transition-colors ${
+                selectedClassifier === index
+                  ? "text-blue-600 border-b-2 border-blue-600"
+                  : "text-gray-600 hover:text-gray-800"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Scrollable Charts Section */}
+        <div className="overflow-y-auto flex-1">
+          {ACTIVITY_TYPES.map((activity, activityIndex) => (
+            <div key={activity.key} className="mb-8">
+              <h3 className="text-lg font-semibold text-center mb-2">
+                {activity.label}
+              </h3>
+              <div className="flex flex-col mx-auto">
+                <div className="h-96 flex items-center justify-center bg-gray-50 rounded border border-gray-200">
+                  <p className="text-gray-400">Chart will appear here</p>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="font-inter w-screen flex flex-col justify-center h-screen ">
-      <div className="relative w-[100vw] h-[100vh] bg-white shadow-xl mx-auto border-1 rounded-xl flex flex-row">
-        <Nav page={page} setPage={setPage} />
+    <div className="mt-5 w-[60vw] mx-auto pb-5 flex flex-col h-full overflow-hidden">
+          {/* Session Title and File Count */}
+          <div className="text-center mb-4 relative">
+            <div className="flex justify-center">
+              <button
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="text-2xl font-bold text-gray-800 hover:text-blue-600 transition-colors cursor-pointer flex items-center justify-center gap-2"
+              >
+                {currentResult.sessionName || "Results"}
+                <span className={`text-lg transition-transform ${dropdownOpen ? "rotate-180" : ""}`}>▼</span>
+              </button>
+            </div>
+            
+            {/* Dropdown Menu */}
+            {dropdownOpen && (
+              <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 w-80 bg-white border border-gray-300 rounded-lg shadow-lg z-50">
+                {/* Search Input */}
+                <div className="p-3 border-b border-gray-200">
+                  <input
+                    type="text"
+                    placeholder="Search sessions..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
+                  />
+                </div>
 
-        <div className="mt-5 w-[60vw] mx-auto overflow-y-auto pb-5">
-          <div className="text-center mb-4">
-            <h2 className="text-2xl font-bold">
-              {result.sessionName || "Results"}
-            </h2>
-            <p className="text-gray-600">{result.files.length} file(s)</p>
+                {/* Sessions List */}
+                <div className="max-h-64 overflow-y-auto">
+                  {filteredSessions.length > 0 ? (
+                    filteredSessions.map((session) => (
+                      <button
+                        key={session._id}
+                        onClick={() => {
+                          loadSession(session._id);
+                          setDropdownOpen(false);
+                          setSearchQuery("");
+                        }}
+                        className={`w-full px-4 py-3 text-left hover:bg-blue-50 transition-colors border-b border-gray-200 last:border-b-0 ${
+                          selectedSessionId === session._id ? "bg-blue-100 font-semibold" : ""
+                        }`}
+                      >
+                        <div className="font-medium text-gray-800">{session.sessionName}</div>
+                        <div className="text-xs text-gray-500">
+                          {new Date(session.createdAt).toLocaleDateString()}
+                        </div>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="p-4 text-center text-gray-500 text-sm">
+                      No sessions found
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <p className="text-gray-600 mt-3">{currentResult.files.length} file(s)</p>
           </div>
 
           {/* Classifier Selection Tabs */}
@@ -68,45 +253,46 @@ export default function Home({ result }) {
             ))}
           </div>
 
-          {/* Render a separate graph for each activity type */}
-          {ACTIVITY_TYPES.map((activity, activityIndex) => {
-            // Create labels array with file names
-            const labels = result.files.map((file) => file.fileName);
+          {/* Scrollable Charts Section */}
+          <div className="overflow-y-auto flex-1">
+            {/* Render a separate graph for each activity type */}
+            {ACTIVITY_TYPES.map((activity, activityIndex) => {
+              // Create labels array with file names
+              const labels = currentResult.files.map((file) => file.fileName);
 
-            // Create dataset with values from the selected classifier
-            const dataset = [
-              {
-                label: activity.label,
-                data: result.files.map((file) => {
-                  const activityResults = file.results[activity.key];
-                  return activityResults
-                    ? activityResults[selectedClassifier]
-                    : 0;
-                }),
-                backgroundColor:
-                  "#" + COLORS[0][activityIndex % COLORS[0].length],
-              },
-            ];
+              // Create dataset with values from the selected classifier
+              const dataset = [
+                {
+                  label: activity.label,
+                  data: currentResult.files.map((file) => {
+                    const activityResults = file.results[activity.key];
+                    return activityResults
+                      ? activityResults[selectedClassifier]
+                      : 0;
+                  }),
+                  backgroundColor:
+                    "#" + COLORS[0][activityIndex % COLORS[0].length],
+                },
+              ];
 
-            return (
-              <div key={activity.key} className="mb-8">
-                <h3 className="text-lg font-semibold text-center mb-2">
-                  {activity.label}
-                </h3>
-                <div className="flex flex-col mx-auto">
-                  <BarChart
-                    _title={activity.label}
-                    labels={labels}
-                    dataset={dataset}
-                    modelChart={[]}
-                    charts={[]}
-                  />
+              return (
+                <div key={activity.key} className="mb-8">
+                  <h3 className="text-lg font-semibold text-center mb-2">
+                    {activity.label}
+                  </h3>
+                  <div className="flex flex-col mx-auto">
+                    <BarChart
+                      _title={activity.label}
+                      labels={labels}
+                      dataset={dataset}
+                      modelChart={[]}
+                      charts={[]}
+                    />
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+              );
+            })}
+          </div>
     </div>
   );
 }

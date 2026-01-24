@@ -19,13 +19,13 @@ const FileComponent = ({ handleFileChange, handleDeleteFile, index, rgi }) => {
   return (
     <div className="w-full flex justify-center">
       <div className="flex flex-row items-center gap-6">
+        <span className="text-gray-600 font-semibold w-6">{index + 1}</span>
         {/* antiSMASH file input */}
         <input
           ref={antiSmashRef}
           className="hidden"
           name="antiSmash"
           onChange={(e) => handleFileChange(e, index)}
-          required
           type="file"
           accept=".gbk"
         />
@@ -76,7 +76,7 @@ const FileComponent = ({ handleFileChange, handleDeleteFile, index, rgi }) => {
         <button
           type="button"
           onClick={() => handleDeleteFile(index)}
-          className="bg-red-500 hover:bg-red-600 text-white font-bold w-8 h-8 flex items-center justify-center rounded"
+          className="bg-red-500 hover:bg-red-600 text-white font-bold w-6 h-6 flex items-center justify-center rounded text-sm"
           title="Delete"
         >
           ×

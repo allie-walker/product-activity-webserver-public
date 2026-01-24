@@ -171,4 +171,35 @@ function runPythonScript(pythonPath, args) {
   });
 }
 
+// Get all session names
+router.get("/sessions", async (req, res) => {
+  try {
+    const predictions = await Prediction.find({}, "sessionName email createdAt _id");
+    res.status(200).json({
+      message: "Sessions retrieved successfully",
+      data: predictions,
+    });
+  } catch (error) {
+    console.error("Error retrieving sessions:", error);
+    res.status(500).json({ error: "Failed to retrieve sessions" });
+  }
+});
+
+// Get specific session data by ID
+router.get("/sessions/:id", async (req, res) => {
+  try {
+    const prediction = await Prediction.findById(req.params.id);
+    if (!prediction) {
+      return res.status(404).json({ error: "Session not found" });
+    }
+    res.status(200).json({
+      message: "Session retrieved successfully",
+      data: prediction,
+    });
+  } catch (error) {
+    console.error("Error retrieving session:", error);
+    res.status(500).json({ error: "Failed to retrieve session" });
+  }
+});
+
 export default router;

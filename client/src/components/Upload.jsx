@@ -12,6 +12,10 @@ export default function Upload({ setResult = () => {} }) {
   const [invalid, setInvalid] = useState(false);
   const [rgiVersion, setRgiVersion] = useState("none");
   const [antismashVersion, setAntismashVersion] = useState("5");
+  const [isLoading, setIsLoading] = useState(false);
+  const [showResultsModal, setShowResultsModal] = useState(false);
+  const [error, setError] = useState("");
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   const MEGABYTE = 1024;
   const MAX_SIZE = 100 * MEGABYTE;
@@ -62,6 +66,8 @@ export default function Upload({ setResult = () => {} }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+  
     const formData = new FormData();
     console.log(inputList);
 
@@ -69,12 +75,29 @@ export default function Upload({ setResult = () => {} }) {
       inputList.some((item) => item.RX !== null) &&
       (!rgiVersion || rgiVersion === "none")
     ) {
-      return alert("Please select an RGI version when uploading RGI files");
+      setError("Please select an RGI version when uploading RGI files");
+      return;
+    }
+
+    if (inputList.some(item => item.antiSmash == null)) {
+      setError("Please upload all required antiSMASH files");
+      return;
     }
 
     if (inputList.some((item) => item.RX == null) && rgiVersion !== "none") {
-      return alert("Please add associated RGI file, or select none");
+      setError("Please add associated RGI file, or select none");
+      return;
     }
+
+    setShowConfirmModal(true);
+  }
+
+  async function proceedWithSubmit() {
+    const formData = new FormData();
+    console.log(inputList);
+
+    setError("");
+    setShowConfirmModal(false);
 
     formData.append("rgiVersion", rgiVersion);
     formData.append("antismashVersion", antismashVersion);
@@ -96,6 +119,8 @@ export default function Upload({ setResult = () => {} }) {
       console.log(`${key}:`, value);
     }
 
+    setIsLoading(true);
+
     try {
       const response = await fetch("http://localhost:3000/upload", {
         method: "POST",
@@ -112,9 +137,12 @@ export default function Upload({ setResult = () => {} }) {
       console.log("Results:", data.data);
       // Pass the entire prediction object with files array
       setResult(data.data);
+      setShowResultsModal(true);
+      setIsLoading(false);
     } catch (error) {
       console.error(" Upload failed:", error);
-      alert("An error occurred during upload. Please try again.");
+      setError("An error occurred during upload. Please try again.");
+      setIsLoading(false);
     }
   }
 
@@ -195,71 +223,16 @@ export default function Upload({ setResult = () => {} }) {
           </div>
         </div>
 
-        <div className="mt-6 flex justify-center gap-10">
-          <div className="flex flex-col items-center">
-            <div className="flex flex-col gap-3 w-[180px]">
-              {inputList.map((item, index) => (
-                <div key={item.id}>
-                  <input
-                    className="hidden"
-                    id={`antiSmash-${index}`}
-                    name="antiSmash"
-                    onChange={(e) => handleFileChange(e, index)}
-                    required
-                    type="file"
-                    accept=".gbk"
-                  />
-                  <label
-                    htmlFor={`antiSmash-${index}`}
-                    className="text-center w-[180px] truncate text-gray-400 hover:text-gray-600 cursor-pointer block"
-                  >
-                    Select antiSMASH file
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <div className="flex flex-col gap-3 w-[180px]">
-              {inputList.map((item, index) => (
-                <div key={item.id}>
-                  {rgiVersion === "none" || rgiVersion === "" ? (
-                    <div className="text-center text-gray-400">No RGI version</div>
-                  ) : (
-                    <>
-                      <input
-                        className="hidden"
-                        id={`rgi-${index}`}
-                        name="RX"
-                        onChange={(e) => handleFileChange(e, index)}
-                        type="file"
-                        accept=".txt"
-                      />
-                      <label
-                        htmlFor={`rgi-${index}`}
-                        className="text-center w-[180px] truncate text-gray-400 hover:text-gray-600 cursor-pointer block"
-                      >
-                        Select RGI file
-                      </label>
-                    </>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
+        <div className="mt-6 flex justify-center">
           <div className="flex flex-col gap-3">
             {inputList.map((item, index) => (
-              <button
+              <FileComponent
                 key={item.id}
-                type="button"
-                onClick={() => handleDeleteFile(index)}
-                className="bg-red-500 hover:bg-red-600 text-white font-bold w-8 h-8 flex items-center justify-center rounded"
-                title="Delete"
-              >
-                ×
-              </button>
+                index={index}
+                handleFileChange={handleFileChange}
+                handleDeleteFile={handleDeleteFile}
+                rgi={rgiVersion}
+              />
             ))}
           </div>
         </div>
@@ -282,12 +255,43 @@ export default function Upload({ setResult = () => {} }) {
         <div className="text-center mt-4">
           <button
             type="submit"
-            className="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800"
+            disabled={isLoading}
+            className="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            Submit For Prediction
+            {isLoading ? "Processing..." : "Submit For Prediction"}
           </button>
         </div>
       </form>
+
+      {/* Results Modal */}
+      {showResultsModal && (
+        <div 
+          onClick={() => setShowResultsModal(false)}
+          className="fixed bottom-6 right-6 bg-white p-6 rounded-lg shadow-lg text-center cursor-pointer hover:shadow-xl transition-shadow"
+        >
+          <h2 className="text-xl font-bold mb-3 text-green-600">Success!</h2>
+          <p className="text-gray-700 mb-4">Your results are ready.</p>
+          <button
+            onClick={() => setShowResultsModal(false)}
+            className="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 text-sm"
+          >
+            View Results
+          </button>
+        </div>
+      )}
+
+      {/* Error Notification */}
+      {error && (
+        <div className="fixed bottom-6 right-6 bg-red-500 text-white p-4 rounded-lg shadow-lg flex items-start justify-between gap-4 max-w-sm">
+          <p className="text-sm">{error}</p>
+          <button
+            onClick={() => setError("")}
+            className="text-white font-bold text-lg hover:text-red-200"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   );
 }

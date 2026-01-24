@@ -14,75 +14,60 @@ export default function Home({ results }) {
   const [sessionEmail, setSessionEmail] = useState("");
   const [modelChart, setModelChart] = useState([]);
   const [dataset, setDataset] = useState([]);
+  const [sessions, setSessions] = useState([]);
+  const [selectedSessionId, setSelectedSessionId] = useState(null);
+  const [currentSessionData, setCurrentSessionData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const MEGABYTE = 1024;
   const MBS = 100;
   const MAX_SIZE = MBS * MEGABYTE;
   const [invalid, setInvalid] = useState(false);
-  function handleEvent(event, index) {
-    const name = event.target.name;
-    const file = event.target.files[0];
-    const list = [...inputList];
-    list[index][name] = file;
-    setInputList(list);
-    console.log(index);
-    console.log(inputList);
-    checkNames();
-  }
-  function readNames(name) {
-    if (sessionName.length === 0) {
-      setInvalid(true);
-      return true;
-    }
-    const invalidStr = [
-      "SELECT",
-      "DELETE",
-      ";",
-      "DROP",
-      "TRUNCATE",
-      "COMMIT",
-      "GRANT ALL",
-      "CREATE",
-      "REPLACE",
-    ];
-    if (invalidStr.some((v) => name.toUpperCase().includes(v))) {
-      console.log(name);
-      setInvalid(true);
-      return true;
-    }
-    if (invalidStr.some((v) => name.toUpperCase().includes(v))) {
-      setInvalid(true);
-      return true;
-    }
-  }
-  function checkNames() {
-    if (sessionName.length === 0) {
-      setInvalid(true);
-      return true;
-    }
-    const invalidStr = [
-      "SELECT",
-      "DELETE",
-      ";",
-      "DROP",
-      "TRUNCATE",
-      "COMMIT",
-      "GRANT ALL",
-      "CREATE",
-      "REPLACE",
-    ];
-    if (invalidStr.some((v) => sessionName.toUpperCase().includes(v))) {
-      console.log(sessionName);
-      setInvalid(true);
-      return true;
-    }
-    if (invalidStr.some((v) => sessionEmail.toUpperCase().includes(v))) {
-      setInvalid(true);
-      return true;
-    }
 
-    setInvalid(false);
-    return false;
-    // for ()
+  // Fetch all sessions on mount
+  useEffect(() => {
+    fetchSessions();
+    // If results prop is provided, use it
+    if (results) {
+      setCurrentSessionData(results);
+      setSessionName(results.sessionName || "");
+      setSessionEmail(results.email || "");
+    }
+  }, [results]);
+
+  async function fetchSessions() {
+    try {
+      setLoading(true);
+      const response = await fetch("http://localhost:3000/upload/sessions");
+      if (!response.ok) throw new Error("Failed to fetch sessions");
+      const data = await response.json();
+      setSessions(data.data);
+      setError("");
+    } catch (err) {
+      console.error("Error fetching sessions:", err);
+      setError("Failed to load sessions");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function loadSession(sessionId) {
+    try {
+      setLoading(true);
+      const response = await fetch(`http://localhost:3000/upload/sessions/${sessionId}`);
+      if (!response.ok) throw new Error("Failed to fetch session data");
+      const data = await response.json();
+      setCurrentSessionData(data.data);
+      setSessionName(data.data.sessionName);
+      setSessionEmail(data.data.email);
+      setSelectedSessionId(sessionId);
+      setError("");
+    } catch (err) {
+      console.error("Error loading session:", err);
+      setError("Failed to load session data");
+    } finally {
+      setLoading(false);
+    }
   }
   const colors = [
     ["142459", "176BA0", "19AADE", "1AC9E6", "1cd4d4"],
@@ -141,45 +126,76 @@ export default function Home({ results }) {
         <Nav page={page} setPage={setPage} />
 
         <div className="mt-5 w-[60vw] mx-auto my-auto">
-          <div className="justify-center w-full mx-auto">
-            <label className="inline-block w-full  mx-auto text-center">
-              Session Name:{" "}
-              <input
-                className="border-2 text-center rounded-sm  m-auto"
-                type="text"
-                required
-                placeholder="Enter session name"
-                value={sessionName}
-                onChange={(e) => {
-                  setSessionName(e.target.value);
-                  readNames(e.target.value);
-                  //find session and display information
-                }}
-              />
-            </label>
+          {/* Session Browser Section */}
+          <div className="mb-6 border-b pb-4">
+            <h3 className="text-lg font-bold mb-3 text-gray-800">Browse Sessions</h3>
+            {loading ? (
+              <p className="text-gray-600">Loading sessions...</p>
+            ) : error ? (
+              <p className="text-red-600 text-sm">{error}</p>
+            ) : sessions.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {sessions.map((session) => (
+                  <button
+                    key={session._id}
+                    onClick={() => loadSession(session._id)}
+                    className={`px-3 py-2 rounded text-sm font-medium transition-colors ${
+                      selectedSessionId === session._id
+                        ? "bg-blue-700 text-white"
+                        : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+                    }`}
+                  >
+                    {session.sessionName}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-600 text-sm">No sessions found</p>
+            )}
           </div>
-          <div className="text-center text-black text-sm">
-            Select Study:
-            <MultiSelect
-              value={modelChart}
-              onChange={(e) => setModelChart(e.value)}
-              options={options}
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Select Model"
-              maxSelectedLabels={0}
-              className="m-2"
-            />
-          </div>
-          <div className="flex flex-col mx-auto my-auto">
-            <BarChart
-              _title={"chart"}
-              labels={labels}
-              dataset={dataset}
-              modelChart={modelChart}
-              charts={charts}
-            />
-          </div>
+
+          {/* Current Session Display */}
+          {currentSessionData && (
+            <>
+              <div className="justify-center w-full mx-auto">
+                <label className="inline-block w-full  mx-auto text-center">
+                  Session Name:{" "}
+                  <input
+                    className="border-2 text-center rounded-sm  m-auto"
+                    type="text"
+                    readOnly
+                    value={sessionName}
+                  />
+                </label>
+              </div>
+              <div className="text-center text-black text-sm mt-4">
+                Select Study:
+                <MultiSelect
+                  value={modelChart}
+                  onChange={(e) => setModelChart(e.value)}
+                  options={options}
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select Model"
+                  maxSelectedLabels={0}
+                  className="m-2"
+                />
+              </div>
+              <div className="flex flex-col mx-auto my-auto">
+                <BarChart
+                  _title={"chart"}
+                  labels={labels}
+                  dataset={dataset}
+                  modelChart={modelChart}
+                  charts={charts}
+                />
+              </div>
+            </>
+          )}
+
+          {!currentSessionData && !loading && (
+            <p className="text-center text-gray-600">Select a session to view results</p>
+          )}
         </div>
       </div>
     </div>
