@@ -75,9 +75,11 @@ export default function Home({ result }) {
   }
 
   // Filter sessions based on search query
-  const filteredSessions = sessions.filter((session) =>
-    session.sessionName.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredSessions = sessions
+    .filter((session) =>
+      session.sessionName.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+    .reverse();
 
   if (!currentResult || !currentResult.files || currentResult.files.length === 0) {
     return (

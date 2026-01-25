@@ -1,9 +1,11 @@
 // pages/upload.js
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import FileComponent from "../components/FileComponent";
 import { v4 as uuidv4 } from "uuid"; // at top
 
 export default function Upload({ setResult = () => {} }) {
+  const navigate = useNavigate();
   const [sessionName, setSessionName] = useState("");
   const [sessionEmail, setSessionEmail] = useState("");
   const [inputList, setInputList] = useState([
@@ -263,6 +265,30 @@ export default function Upload({ setResult = () => {} }) {
         </div>
       </form>
 
+      {/* Confirm Modal */}
+      {showConfirmModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg text-center max-w-sm">
+            <h2 className="text-xl font-bold mb-4">Confirm Submission</h2>
+            <p className="text-gray-700 mb-6">Are you sure you want to submit these files for prediction?</p>
+            <div className="flex gap-4 justify-center">
+              <button
+                onClick={() => setShowConfirmModal(false)}
+                className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={proceedWithSubmit}
+                className="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Results Modal */}
       {showResultsModal && (
         <div 
@@ -272,7 +298,7 @@ export default function Upload({ setResult = () => {} }) {
           <h2 className="text-xl font-bold mb-3 text-green-600">Success!</h2>
           <p className="text-gray-700 mb-4">Your results are ready.</p>
           <button
-            onClick={() => setShowResultsModal(false)}
+            onClick={() => navigate("/results")}
             className="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 text-sm"
           >
             View Results

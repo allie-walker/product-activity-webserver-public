@@ -42,7 +42,7 @@ export function BarChart({ _title, labels, dataset, modelChart, charts }) {
     scales: {
       y: {
         beginAtZero: true,
-        max: 1.0,
+        max: 1,
         display: true,
         title: "probability",
       },

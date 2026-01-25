@@ -35,11 +35,11 @@ const FileComponent = ({ handleFileChange, handleDeleteFile, index, rgi }) => {
           className={`hover:underline text-center w-[180px] ${
             antiSmashFile
               ? "text-slate-700 hover:text-slate-900"
-              : "text-gray-400 hover:text-gray-600"
+              : "text-blue-500 hover:text-blue-700"
           }`}
-          title={antiSmashFile?.name || "No antiSMASH file"}
+          title={antiSmashFile?.name || "Select antiSMASH file"}
         >
-          {truncateFileName(antiSmashFile?.name || "No antiSMASH file")}
+          {truncateFileName(antiSmashFile?.name || "Select antiSMASH file")}
         </button>
 
         {/* RGI file input if applicable */}
@@ -59,7 +59,7 @@ const FileComponent = ({ handleFileChange, handleDeleteFile, index, rgi }) => {
               className={`hover:underline text-center w-[180px] ${
                 rgiFile
                   ? "text-slate-700 hover:text-slate-900"
-                  : "text-gray-400 hover:text-gray-600"
+                  : "text-blue-500 hover:text-blue-700"
               }`}
               title={rgiFile?.name || "Select RGI file"}
             >
@@ -76,7 +76,7 @@ const FileComponent = ({ handleFileChange, handleDeleteFile, index, rgi }) => {
         <button
           type="button"
           onClick={() => handleDeleteFile(index)}
-          className="bg-red-500 hover:bg-red-600 text-white font-bold w-6 h-6 flex items-center justify-center rounded text-sm"
+          className="text-gray-400 hover:text-red-500 font-bold text-lg"
           title="Delete"
         >
           ×
