@@ -59,7 +59,9 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
   function checkNames() {
     if (!sessionName || readNames(sessionName))
       return true;
-    for (const entry of inputList) {
+    // Check all items except the last one (which should be blank)
+    for (let i = 0; i < inputList.length - 1; i++) {
+      const entry = inputList[i];
       for (const key of ["antiSmash", "RX"]) {
         const file = entry[key];
         if (key === "antiSmash" && !file) return true;
@@ -80,20 +82,23 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
     const formData = new FormData();
     console.log(inputList);
 
+    // Check all except last blank file
+    const filesToSubmit = inputList.slice(0, -1);
+
     if (
-      inputList.some((item) => item.RX !== null) &&
+      filesToSubmit.some((item) => item.RX !== null) &&
       (!rgiVersion || rgiVersion === "none")
     ) {
       setError("Please select an RGI version when uploading RGI files");
       return;
     }
 
-    if (inputList.some(item => item.antiSmash == null)) {
+    if (filesToSubmit.some(item => item.antiSmash == null)) {
       setError("Please upload all required antiSMASH files");
       return;
     }
 
-    if (inputList.some((item) => item.RX == null) && rgiVersion !== "none") {
+    if (filesToSubmit.some((item) => item.RX == null) && rgiVersion !== "none") {
       setError("Please add associated RGI file, or select none");
       return;
     }
@@ -103,7 +108,9 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
 
   async function proceedWithSubmit() {
     const formData = new FormData();
-    console.log(inputList);
+    // Use all except the last blank file
+    const filesToSubmit = inputList.slice(0, -1);
+    console.log(filesToSubmit);
     setError("");
     setShowConfirmModal(false);
 
@@ -114,9 +121,9 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
     if (token) {
       formData.append("authToken", token);
     }
-    formData.append("inputList", JSON.stringify(inputList));
+    formData.append("inputList", JSON.stringify(filesToSubmit));
 
-    inputList.forEach((item, index) => {
+    filesToSubmit.forEach((item, index) => {
       if (item.antiSmash) {
         formData.append(`gbkFile_${index}`, item.antiSmash);
       }
@@ -135,7 +142,7 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
     // Start session info and timer immediately
     setSessionInfo({
       sessionName: sessionName,
-      files: inputList.map(item => ({ fileName: item.antiSmash?.name || 'Unknown' })),
+      files: filesToSubmit.map(item => ({ fileName: item.antiSmash?.name || 'Unknown' })),
       startTime: new Date(),
       isPrivate: isPrivate,
       isLoading: true,
@@ -185,6 +192,11 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
     const list = [...inputList];
     list[index][event.target.name] = event.target.files[0];
     setInputList(list);
+    
+    // If this is the last item and a file was added, create a new blank one
+    if (index === list.length - 1 && event.target.files[0]) {
+      setInputList([...list, { id: uuidv4(), antiSmash: null, RX: null }]);
+    }
   }
 
   function handleDeleteFile(indexToDelete) {
@@ -211,47 +223,7 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
           />
         </div>
 
-        {/* Login Status and Privacy Toggle */}
-        <div className="flex justify-center mt-4">
-          <div className="w-[50%] bg-blue-50 border border-blue-200 rounded p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                {isLoggedIn ? (
-                  <p className="text-sm text-green-700 font-medium">✓ Logged in as {email}</p>
-                ) : (
-                  <div>
-                    <p className="text-sm text-gray-700 font-medium">Not Logged In</p>
-                    <p className="text-xs text-gray-600 mt-1">Results will be public</p>
-                  </div>
-                )}
-              </div>
-              {!isLoggedIn && (
-                <button
-                  type="button"
-                  onClick={() => setShowAuthModal(true)}
-                  className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700"
-                >
-                  Login
-                </button>
-              )}
-            </div>
-            
-            {isLoggedIn && (
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isPrivate}
-                  onChange={(e) => setIsPrivate(e.target.checked)}
-                  className="w-4 h-4"
-                />
-                <span className="text-sm text-gray-700">
-                  Make results private (only you can see)
-                </span>
-              </label>
-            )}
-          </div>
-        </div>
-
+       
 
         <div className="flex justify-center gap-10 mt-5">
           <div className="flex flex-col items-center">
@@ -306,20 +278,47 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
           </div>
         </div>
 
-        <div className="flex justify-center my-4 gap-5 mt-6">
-          <button
-            type="button"
-            onClick={() =>
-              setInputList([
-                ...inputList,
-                { id: uuidv4(), antiSmash: null, RX: null },
-              ])
-            }
-            className="bg-green-500 text-white px-4 py-2 rounded"
-          >
-            Add Files
-          </button>
+         {/* Login Status and Privacy Toggle */}
+        <div className="flex justify-center mt-4">
+          <div className="w-[50%] bg-blue-50 border border-blue-200 rounded p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                {isLoggedIn ? (
+                  <p className="text-sm text-green-700 font-medium">✓ Logged in as {email}</p>
+                ) : (
+                  <div>
+                    <p className="text-sm text-gray-700 font-medium">Not Logged In</p>
+                    <p className="text-xs text-gray-600 mt-1">Results will be public</p>
+                  </div>
+                )}
+              </div>
+              {!isLoggedIn && (
+                <button
+                  type="button"
+                  onClick={() => setShowAuthModal(true)}
+                  className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700"
+                >
+                  Login
+                </button>
+              )}
+            </div>
+            
+            {isLoggedIn && (
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isPrivate}
+                  onChange={(e) => setIsPrivate(e.target.checked)}
+                  className="w-4 h-4"
+                />
+                <span className="text-sm text-gray-700">
+                  Make results private (only you can see)
+                </span>
+              </label>
+            )}
+          </div>
         </div>
+
 
         <div className="text-center mt-4">
           <button
