@@ -3,7 +3,12 @@ import { Link, useLocation } from "react-router-dom";
 
 export const NavItems = () => {
   const location = useLocation();
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) => {
+    if (path === "/results") {
+      return location.pathname === "/results" || location.pathname.startsWith("/results/");
+    }
+    return location.pathname === path;
+  };
 
   return (
     <div className=" flex flex-col absolute mt-28 justify-center w-[30%] lg:w-[15%] text-lg">
@@ -33,7 +38,7 @@ export const NavItems = () => {
               : "bg-gray-700 text-white"
           }`}
         >
-          Result
+          Results
         </div>
       </Link>
     </div>

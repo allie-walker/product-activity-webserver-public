@@ -3,6 +3,8 @@ import mongoose from "mongoose";
 const predictionSchema = new mongoose.Schema({
   sessionName: { type: String, required: true },
   email: { type: String, required: false },
+  userEmail: { type: String, required: false },
+  isPrivate: { type: Boolean, default: false },
   files: [
     {
       fileName: { type: String, required: true },

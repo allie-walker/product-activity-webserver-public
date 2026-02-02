@@ -1,5 +1,10 @@
 import { BarChart } from "../components/BarChart";
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import PersonIcon from "@mui/icons-material/Person";
+import LockIcon from "@mui/icons-material/Lock";
+import PublicIcon from "@mui/icons-material/Public";
 
 // Constants
 const COLORS = [
@@ -18,21 +23,28 @@ const ACTIVITY_TYPES = [
 
 const CLASSIFIER_LABELS = ["Decision Tree", "Logistic Regression", "SVM"];
 
-export default function Home({ result }) {
+export default function Home({ result, initialSessionId }) {
+  const navigate = useNavigate();
+  const { token, email } = useAuth();
   const [page, setPage] = useState("Result");
   const [selectedClassifier, setSelectedClassifier] = useState(0); // 0=tree, 1=logistic, 2=svm
   const [sessions, setSessions] = useState([]);
-  const [selectedSessionId, setSelectedSessionId] = useState(null);
+  const [selectedSessionId, setSelectedSessionId] = useState(initialSessionId || null);
   const [currentResult, setCurrentResult] = useState(result);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showOnlyMyRuns, setShowOnlyMyRuns] = useState(false);
 
-  // Fetch all sessions on mount
+  // Fetch all sessions on mount and when token changes
   useEffect(() => {
     fetchSessions();
-  }, []);
+    // Load specific session if sessionId is in URL
+    if (initialSessionId && !currentResult) {
+      loadSession(initialSessionId);
+    }
+  }, [token]);
 
   // Update current result when prop changes
   useEffect(() => {
@@ -44,7 +56,11 @@ export default function Home({ result }) {
   async function fetchSessions() {
     try {
       setLoading(true);
-      const response = await fetch("http://localhost:3000/upload/sessions");
+      const headers = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      const response = await fetch("http://localhost:3000/upload/sessions", { headers });
       if (!response.ok) throw new Error("Failed to fetch sessions");
       const data = await response.json();
       setSessions(data.data);
@@ -60,12 +76,17 @@ export default function Home({ result }) {
   async function loadSession(sessionId) {
     try {
       setLoading(true);
-      const response = await fetch(`http://localhost:3000/upload/sessions/${sessionId}`);
+      const headers = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      const response = await fetch(`http://localhost:3000/upload/sessions/${sessionId}`, { headers });
       if (!response.ok) throw new Error("Failed to fetch session data");
       const data = await response.json();
       setCurrentResult(data.data);
       setSelectedSessionId(sessionId);
       setError("");
+      navigate(`/results/${sessionId}`);
     } catch (err) {
       console.error("Error loading session:", err);
       setError("Failed to load session data");
@@ -74,11 +95,13 @@ export default function Home({ result }) {
     }
   }
 
-  // Filter sessions based on search query
+  // Filter sessions based on search query and my runs toggle
   const filteredSessions = sessions
-    .filter((session) =>
-      session.sessionName.toLowerCase().includes(searchQuery.toLowerCase())
-    )
+    .filter((session) => {
+      const matchesSearch = session.sessionName.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesFilter = !showOnlyMyRuns || session.userEmail === email;
+      return matchesSearch && matchesFilter;
+    })
     .reverse();
 
   if (!currentResult || !currentResult.files || currentResult.files.length === 0) {
@@ -110,6 +133,21 @@ export default function Home({ result }) {
                 />
               </div>
 
+              {/* My Runs Toggle */}
+              {email && (
+                <div className="p-3 border-b border-gray-200">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showOnlyMyRuns}
+                      onChange={(e) => setShowOnlyMyRuns(e.target.checked)}
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm text-gray-700">Only my runs</span>
+                  </label>
+                </div>
+              )}
+
               {/* Sessions List */}
               <div className="max-h-64 overflow-y-auto">
                 {filteredSessions.length > 0 ? (
@@ -123,9 +161,23 @@ export default function Home({ result }) {
                       }}
                       className="w-full px-4 py-3 text-left hover:bg-blue-50 transition-colors border-b border-gray-200 last:border-b-0"
                     >
-                      <div className="font-medium text-gray-800">{session.sessionName}</div>
+                      <div className="flex items-center justify-between">
+                        <div className="font-medium text-gray-800">{session.sessionName}</div>
+                        <div className="flex gap-1">
+                          {session.isPrivate && (
+                            <LockIcon sx={{ fontSize: 20, color: "#666" }} titleAccess="Private run" />
+                          )}
+                          {email && session.userEmail !== email && (
+                            <PublicIcon sx={{ fontSize: 20, color: "#666" }} titleAccess="Public run" />
+                          )}
+                          {email && session.userEmail === email && (
+                            <PersonIcon sx={{ fontSize: 20, color: "#666" }} titleAccess="Your run" />
+                          )}
+
+                        </div>
+                      </div>
                       <div className="text-xs text-gray-500">
-                        {new Date(session.createdAt).toLocaleDateString()}
+                        {new Date(session.createdAt).toLocaleDateString()} {new Date(session.createdAt).toLocaleTimeString()}
                       </div>
                     </button>
                   ))
@@ -205,6 +257,21 @@ export default function Home({ result }) {
                   />
                 </div>
 
+                {/* My Runs Toggle */}
+                {email && (
+                  <div className="p-3 border-b border-gray-200">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={showOnlyMyRuns}
+                        onChange={(e) => setShowOnlyMyRuns(e.target.checked)}
+                        className="w-4 h-4"
+                      />
+                      <span className="text-sm text-gray-700">Only my runs</span>
+                    </label>
+                  </div>
+                )}
+
                 {/* Sessions List */}
                 <div className="max-h-64 overflow-y-auto">
                   {filteredSessions.length > 0 ? (
@@ -220,9 +287,22 @@ export default function Home({ result }) {
                           selectedSessionId === session._id ? "bg-blue-100 font-semibold" : ""
                         }`}
                       >
-                        <div className="font-medium text-gray-800">{session.sessionName}</div>
+                        <div className="flex items-center justify-between">
+                          <div className="font-medium text-gray-800">{session.sessionName}</div>
+                          <div className="flex gap-1">
+                            {email && session.userEmail === email && (
+                              <PersonIcon sx={{ fontSize: 20, color: "#666" }} titleAccess="Your run" />
+                            )}
+                            {session.isPrivate && (
+                              <LockIcon sx={{ fontSize: 20, color: "#666" }} titleAccess="Private run" />
+                            )}
+                            {email && session.userEmail !== email && (
+                              <PublicIcon sx={{ fontSize: 20, color: "#666" }} titleAccess="Public run" />
+                            )}
+                          </div>
+                        </div>
                         <div className="text-xs text-gray-500">
-                          {new Date(session.createdAt).toLocaleDateString()}
+                          {new Date(session.createdAt).toLocaleDateString()} {new Date(session.createdAt).toLocaleTimeString()}
                         </div>
                       </button>
                     ))

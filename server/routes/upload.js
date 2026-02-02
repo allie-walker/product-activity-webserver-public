@@ -2,7 +2,9 @@
 import express from "express";
 import multer from "multer";
 import { spawn } from "child_process";
+import jwt from "jsonwebtoken";
 import Prediction from "../models/Prediction.js";
+import { verifyToken } from "./auth.js";
 
 import fs from "fs";
 import path from "path";
@@ -32,6 +34,24 @@ router.post("/", upload.any(), async (req, res) => {
   const sessionName = req.body.sessionName;
   const antismashVersion = req.body.antismashVersion || "6";
   const rgiVersion = req.body.rgiVersion || "none";
+  const isPrivate = req.body.isPrivate === "true";
+  
+  // Check if user is trying to make results private without logging in
+  if (isPrivate && !req.body.authToken) {
+    return res.status(401).json({ error: "Must be logged in to create private results" });
+  }
+
+  // If authToken is provided, verify it
+  let userEmail = null;
+  if (req.body.authToken) {
+    try {
+      const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+      const decoded = jwt.verify(req.body.authToken, JWT_SECRET);
+      userEmail = decoded.email;
+    } catch (error) {
+      return res.status(401).json({ error: "Invalid authentication token" });
+    }
+  }
 
   // Process each file pair
   const fileResults = [];
@@ -89,6 +109,8 @@ router.post("/", upload.any(), async (req, res) => {
     const newPrediction = new Prediction({
       sessionName,
       email: req.body.sessionEmail,
+      userEmail: userEmail,
+      isPrivate: isPrivate,
       files: fileResults,
     });
 
@@ -174,7 +196,34 @@ function runPythonScript(pythonPath, args) {
 // Get all session names
 router.get("/sessions", async (req, res) => {
   try {
-    const predictions = await Prediction.find({}, "sessionName email createdAt _id");
+    const authToken = req.headers.authorization?.split(" ")[1];
+    let userEmail = null;
+
+    // If token is provided, verify it
+    if (authToken) {
+      try {
+        const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+        const decoded = jwt.verify(authToken, JWT_SECRET);
+        userEmail = decoded.email;
+      } catch (error) {
+        // Token invalid, continue as unauthenticated
+      }
+    }
+
+    // Build query: public sessions OR user's own sessions
+    const query = {
+      $or: [
+        { isPrivate: false },
+        userEmail ? { userEmail: userEmail } : { isPrivate: false },
+      ],
+    };
+
+    // If not authenticated, only get public sessions
+    if (!userEmail) {
+      query.$or = [{ isPrivate: false }];
+    }
+
+    const predictions = await Prediction.find(query, "sessionName email userEmail isPrivate createdAt _id");
     res.status(200).json({
       message: "Sessions retrieved successfully",
       data: predictions,
@@ -188,10 +237,30 @@ router.get("/sessions", async (req, res) => {
 // Get specific session data by ID
 router.get("/sessions/:id", async (req, res) => {
   try {
+    const authToken = req.headers.authorization?.split(" ")[1];
+    let userEmail = null;
+
+    // If token is provided, verify it
+    if (authToken) {
+      try {
+        const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+        const decoded = jwt.verify(authToken, JWT_SECRET);
+        userEmail = decoded.email;
+      } catch (error) {
+        // Token invalid, continue as unauthenticated
+      }
+    }
+
     const prediction = await Prediction.findById(req.params.id);
     if (!prediction) {
       return res.status(404).json({ error: "Session not found" });
     }
+
+    // Check if user has access
+    if (prediction.isPrivate && prediction.userEmail !== userEmail) {
+      return res.status(403).json({ error: "Access denied" });
+    }
+
     res.status(200).json({
       message: "Session retrieved successfully",
       data: prediction,

@@ -2,12 +2,15 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import FileComponent from "../components/FileComponent";
+import AuthModal from "./AuthModal";
+import { useAuth } from "../context/AuthContext";
 import { v4 as uuidv4 } from "uuid"; // at top
 
 export default function Upload({ setResult = () => {} }) {
   const navigate = useNavigate();
+  const { isLoggedIn, token } = useAuth();
   const [sessionName, setSessionName] = useState("");
-  const [sessionEmail, setSessionEmail] = useState("");
+  const [isPrivate, setIsPrivate] = useState(true);
   const [inputList, setInputList] = useState([
     { id: uuidv4(), antiSmash: null, RX: null },
   ]);
@@ -18,6 +21,7 @@ export default function Upload({ setResult = () => {} }) {
   const [showResultsModal, setShowResultsModal] = useState(false);
   const [error, setError] = useState("");
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
 
   const MEGABYTE = 1024;
   const MAX_SIZE = 100 * MEGABYTE;
@@ -54,7 +58,7 @@ export default function Upload({ setResult = () => {} }) {
   }
 
   function checkNames() {
-    if (!sessionName || readNames(sessionName) || readNames(sessionEmail))
+    if (!sessionName || readNames(sessionName))
       return true;
     for (const entry of inputList) {
       for (const key of ["antiSmash", "RX"]) {
@@ -69,7 +73,11 @@ export default function Upload({ setResult = () => {} }) {
   async function handleSubmit(event) {
     event.preventDefault();
 
-  
+    if (isPrivate && !isLoggedIn) {
+      setShowAuthModal(true);
+      return;
+    }
+
     const formData = new FormData();
     console.log(inputList);
 
@@ -97,14 +105,16 @@ export default function Upload({ setResult = () => {} }) {
   async function proceedWithSubmit() {
     const formData = new FormData();
     console.log(inputList);
-
     setError("");
     setShowConfirmModal(false);
 
     formData.append("rgiVersion", rgiVersion);
     formData.append("antismashVersion", antismashVersion);
     formData.append("sessionName", sessionName);
-    formData.append("sessionEmail", sessionEmail);
+    formData.append("isPrivate", isPrivate);
+    if (token) {
+      formData.append("authToken", token);
+    }
     formData.append("inputList", JSON.stringify(inputList));
 
     inputList.forEach((item, index) => {
@@ -176,13 +186,47 @@ export default function Upload({ setResult = () => {} }) {
             required
             onChange={(e) => setSessionName(e.target.value)}
           />
-          <input
-            className="border-2 w-[50%] text-center rounded-sm border-black my-4"
-            type="text"
-            placeholder="Email (optional)"
-            value={sessionEmail}
-            onChange={(e) => setSessionEmail(e.target.value)}
-          />
+        </div>
+
+        {/* Login Status and Privacy Toggle */}
+        <div className="flex justify-center mt-4">
+          <div className="w-[50%] bg-blue-50 border border-blue-200 rounded p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                {isLoggedIn ? (
+                  <p className="text-sm text-green-700 font-medium">✓ Logged In</p>
+                ) : (
+                  <div>
+                    <p className="text-sm text-gray-700 font-medium">Not Logged In</p>
+                    <p className="text-xs text-gray-600 mt-1">Results will be public</p>
+                  </div>
+                )}
+              </div>
+              {!isLoggedIn && (
+                <button
+                  type="button"
+                  onClick={() => setShowAuthModal(true)}
+                  className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700"
+                >
+                  Login
+                </button>
+              )}
+            </div>
+            
+            {isLoggedIn && (
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isPrivate}
+                  onChange={(e) => setIsPrivate(e.target.checked)}
+                  className="w-4 h-4"
+                />
+                <span className="text-sm text-gray-700">
+                  Make results private (only you can see)
+                </span>
+              </label>
+            )}
+          </div>
         </div>
 
 
@@ -318,6 +362,9 @@ export default function Upload({ setResult = () => {} }) {
           </button>
         </div>
       )}
+
+      {/* Auth Modal */}
+      <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
     </div>
   );
 }
