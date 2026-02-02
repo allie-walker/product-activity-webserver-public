@@ -72,7 +72,6 @@ export default function Profile() {
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
-        setShowChangePassword(false);
       }
     } catch (error) {
       setPasswordError("An error occurred. Please try again.");

@@ -8,7 +8,6 @@ import {
 import { ResultProvider } from "./context/ResultContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import Nav from "./components/Nav.jsx";
-import SessionInfoSection from "./components/SessionInfoSection.jsx";
 import Test from "./components/Test.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import UploadPage from "./pages/UploadPage.jsx";
@@ -40,7 +39,6 @@ function AppContent() {
           <Route path="/profile" element={<ProfilePage />} />
         </Routes>
 
-        <SessionInfoSection page={page} />
         <Test page={page} />
       </div>
     </div>

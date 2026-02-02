@@ -27,11 +27,11 @@ function Nav() {
       </h1>
       <NavItems />
       
-      {/* Profile/Login Button at Bottom - using margin-top auto to push to bottom */}
-      <div className="mt-auto px-5 pb-5">
+      {/* Profile/Login Button - positioned after nav items */}
+      <div className="absolute bottom-5 left-0 right-0 px-5 w-[30%] lg:w-[15%]">
         <button
           onClick={handleButtonClick}
-          className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition-colors font-medium text-sm"
+          className="w-full bg-gray-600 text-white py-2 rounded hover:bg-gray-700 transition-colors font-medium text-sm"
         >
           {isLoggedIn ? "Edit Profile" : "Log In"}
         </button>

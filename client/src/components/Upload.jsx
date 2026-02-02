@@ -6,9 +6,9 @@ import AuthModal from "./AuthModal";
 import { useAuth } from "../context/AuthContext";
 import { v4 as uuidv4 } from "uuid"; // at top
 
-export default function Upload({ setResult = () => {} }) {
+export default function Upload({ setResult = () => {}, setSessionInfo = () => {} }) {
   const navigate = useNavigate();
-  const { isLoggedIn, token } = useAuth();
+  const { isLoggedIn, token, email } = useAuth();
   const [sessionName, setSessionName] = useState("");
   const [isPrivate, setIsPrivate] = useState(true);
   const [inputList, setInputList] = useState([
@@ -18,7 +18,6 @@ export default function Upload({ setResult = () => {} }) {
   const [rgiVersion, setRgiVersion] = useState("none");
   const [antismashVersion, setAntismashVersion] = useState("5");
   const [isLoading, setIsLoading] = useState(false);
-  const [showResultsModal, setShowResultsModal] = useState(false);
   const [error, setError] = useState("");
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -132,6 +131,16 @@ export default function Upload({ setResult = () => {} }) {
     }
 
     setIsLoading(true);
+    
+    // Start session info and timer immediately
+    setSessionInfo({
+      sessionName: sessionName,
+      files: inputList.map(item => ({ fileName: item.antiSmash?.name || 'Unknown' })),
+      startTime: new Date(),
+      isPrivate: isPrivate,
+      isLoading: true,
+      result: null,
+    });
 
     try {
       const response = await fetch("http://localhost:3000/upload", {
@@ -149,7 +158,21 @@ export default function Upload({ setResult = () => {} }) {
       console.log("Results:", data.data);
       // Pass the entire prediction object with files array
       setResult(data.data);
-      setShowResultsModal(true);
+      
+      // Update session info with the result data
+      setSessionInfo(prevInfo => ({
+        ...prevInfo,
+        files: data.data.files || [],
+        isLoading: false,
+        result: data.data,
+      }));
+      
+      // Clear the form
+      setSessionName("");
+      setInputList([{ id: uuidv4(), antiSmash: null, RX: null }]);
+      setAntismashVersion("5");
+      setRgiVersion("none");
+      
       setIsLoading(false);
     } catch (error) {
       console.error(" Upload failed:", error);
@@ -172,7 +195,7 @@ export default function Upload({ setResult = () => {} }) {
   }
 
   return (
-    <div className="flex flex-col w-[70%] lg:w-[55%] overflow-hidden">
+    <div className="flex flex-col w-[70%] lg:w-[55%] overflow-hidden mx-auto">
       <h1 className="p-5 text-center text-3xl text-slate-800 font-bold">
         Upload Files
       </h1>
@@ -194,7 +217,7 @@ export default function Upload({ setResult = () => {} }) {
             <div className="flex items-center justify-between mb-3">
               <div>
                 {isLoggedIn ? (
-                  <p className="text-sm text-green-700 font-medium">✓ Logged In</p>
+                  <p className="text-sm text-green-700 font-medium">✓ Logged in as {email}</p>
                 ) : (
                   <div>
                     <p className="text-sm text-gray-700 font-medium">Not Logged In</p>
@@ -330,23 +353,6 @@ export default function Upload({ setResult = () => {} }) {
               </button>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Results Modal */}
-      {showResultsModal && (
-        <div 
-          onClick={() => setShowResultsModal(false)}
-          className="fixed bottom-6 right-6 bg-white p-6 rounded-lg shadow-lg text-center cursor-pointer hover:shadow-xl transition-shadow"
-        >
-          <h2 className="text-xl font-bold mb-3 text-green-600">Success!</h2>
-          <p className="text-gray-700 mb-4">Your results are ready.</p>
-          <button
-            onClick={() => navigate("/results")}
-            className="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 text-sm"
-          >
-            View Results
-          </button>
         </div>
       )}
 

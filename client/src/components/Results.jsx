@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import PersonIcon from "@mui/icons-material/Person";
 import LockIcon from "@mui/icons-material/Lock";
 import PublicIcon from "@mui/icons-material/Public";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
 
 // Constants
 const COLORS = [
@@ -35,7 +36,8 @@ export default function Home({ result, initialSessionId }) {
   const [error, setError] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [showOnlyMyRuns, setShowOnlyMyRuns] = useState(false);
+  const [showPublicRuns, setShowPublicRuns] = useState(false);
+  const [filesListOpen, setFilesListOpen] = useState(true);
 
   // Fetch all sessions on mount and when token changes
   useEffect(() => {
@@ -95,11 +97,50 @@ export default function Home({ result, initialSessionId }) {
     }
   }
 
-  // Filter sessions based on search query and my runs toggle
+  function exportToCSV() {
+    if (!currentResult || !currentResult.files) return;
+
+    // Prepare CSV data
+    const rows = [];
+    
+    // Header row
+    rows.push(["File Name", ...ACTIVITY_TYPES.map(a => a.label)]);
+    
+    // Data rows for each classifier
+    CLASSIFIER_LABELS.forEach((classifier, classifierIdx) => {
+      rows.push([`--- ${classifier} ---`]);
+      
+      currentResult.files.forEach((file) => {
+        const rowData = [file.fileName];
+        ACTIVITY_TYPES.forEach((activity) => {
+          const activityResults = file.results[activity.key];
+          const value = activityResults ? activityResults[classifierIdx] : 0;
+          rowData.push(value);
+        });
+        rows.push(rowData);
+      });
+    });
+
+    // Convert to CSV string
+    const csv = rows.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+    
+    // Create download
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${currentResult.sessionName || 'results'}.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  }
+
+  // Filter sessions based on search query and public runs toggle
   const filteredSessions = sessions
     .filter((session) => {
       const matchesSearch = session.sessionName.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesFilter = !showOnlyMyRuns || session.userEmail === email;
+      const isMyRun = session.userEmail === email;
+      const isPublicRun = !session.isPrivate;
+      const matchesFilter = isMyRun || (showPublicRuns && isPublicRun);
       return matchesSearch && matchesFilter;
     })
     .reverse();
@@ -133,17 +174,17 @@ export default function Home({ result, initialSessionId }) {
                 />
               </div>
 
-              {/* My Runs Toggle */}
+              {/* View Public Runs Toggle */}
               {email && (
                 <div className="p-3 border-b border-gray-200">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={showOnlyMyRuns}
-                      onChange={(e) => setShowOnlyMyRuns(e.target.checked)}
+                      checked={showPublicRuns}
+                      onChange={(e) => setShowPublicRuns(e.target.checked)}
                       className="w-4 h-4"
                     />
-                    <span className="text-sm text-gray-700">Only my runs</span>
+                    <span className="text-sm text-gray-700">Include public runs</span>
                   </label>
                 </div>
               )}
@@ -257,17 +298,17 @@ export default function Home({ result, initialSessionId }) {
                   />
                 </div>
 
-                {/* My Runs Toggle */}
+                {/* View Public Runs Toggle */}
                 {email && (
                   <div className="p-3 border-b border-gray-200">
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
-                        checked={showOnlyMyRuns}
-                        onChange={(e) => setShowOnlyMyRuns(e.target.checked)}
+                        checked={showPublicRuns}
+                        onChange={(e) => setShowPublicRuns(e.target.checked)}
                         className="w-4 h-4"
                       />
-                      <span className="text-sm text-gray-700">Only my runs</span>
+                      <span className="text-sm text-gray-700">Include public runs</span>
                     </label>
                   </div>
                 )}
@@ -314,8 +355,38 @@ export default function Home({ result, initialSessionId }) {
                 </div>
               </div>
             )}
+          </div>
 
-            <p className="text-gray-600 mt-3">{currentResult.files.length} file(s)</p>
+          {/* Files List */}
+          <div className="mb-6">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setFilesListOpen(!filesListOpen)}
+                  className="flex items-center gap-2 cursor-pointer hover:text-blue-600 transition-colors"
+                >
+                  <span className={`text-sm transition-transform ${filesListOpen ? "rotate-90" : ""}`}>▶</span>
+                  <h3 className="text-sm font-semibold text-gray-700">Files Compared: ({currentResult.files.length})</h3>
+                </button>
+              </div>
+              <button
+                onClick={exportToCSV}
+                className="flex items-center gap-1 text-blue-600 hover:text-blue-800 transition-colors text-sm"
+                title="Export results as CSV"
+              >
+                <FileDownloadIcon sx={{ fontSize: 18 }} />
+                Download Raw Results
+              </button>
+            </div>
+            {filesListOpen && (
+              <ul className="list-disc list-inside space-y-1 mt-2">
+                {currentResult.files.map((file, idx) => (
+                  <li key={idx} className="text-sm text-gray-600">
+                    {file.fileName}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {/* Classifier Selection Tabs */}
