@@ -10,7 +10,7 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
   const navigate = useNavigate();
   const { isLoggedIn, token, email } = useAuth();
   const [sessionName, setSessionName] = useState("");
-  const [isPrivate, setIsPrivate] = useState(true);
+  const [isPrivate, setIsPrivate] = useState(false);
   const [inputList, setInputList] = useState([
     { id: uuidv4(), antiSmash: null, RX: null },
   ]);
@@ -74,16 +74,16 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (isPrivate && !isLoggedIn) {
-      setShowAuthModal(true);
-      return;
-    }
-
     const formData = new FormData();
     console.log(inputList);
 
     // Check all except last blank file
     const filesToSubmit = inputList.slice(0, -1);
+
+    if (filesToSubmit.length === 0) {
+      setError("Please upload at least one file");
+      return;
+    }
 
     if (
       filesToSubmit.some((item) => item.RX !== null) &&

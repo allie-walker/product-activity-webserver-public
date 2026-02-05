@@ -140,7 +140,11 @@ export default function Home({ result, initialSessionId }) {
       const matchesSearch = session.sessionName.toLowerCase().includes(searchQuery.toLowerCase());
       const isMyRun = session.userEmail === email;
       const isPublicRun = !session.isPrivate;
-      const matchesFilter = isMyRun || (showPublicRuns && isPublicRun);
+      // If logged in: show own runs or public runs if toggle is on
+      // If not logged in: show all public runs
+      const matchesFilter = email
+        ? isMyRun || (showPublicRuns && isPublicRun)
+        : isPublicRun;
       return matchesSearch && matchesFilter;
     })
     .reverse();
