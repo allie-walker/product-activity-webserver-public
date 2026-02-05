@@ -15,12 +15,13 @@ const About = () => {
         <p>
           Welcome to the Walker Lab Natural Product BGC Activity Prediction Server. 
           This tool leverages machine learning to predict the bioactivity of natural product 
-          biosynthetic gene clusters (BGCs) from genomic data.
+          biosynthetic gene clusters (BGCs) from genomic data. 
         </p>
         <p className="mt-4">
           To get started, use the <span className="font-semibold">Upload</span> tab to submit your antiSMASH 
           results and optionally RGI annotations for quick, accurate predictions. View all  
-          previous predictions anytime in the <span className="font-semibold">Results</span> tab.
+          previous predictions anytime in the <span className="font-semibold">Results</span> tab. Log In to save your results privately 
+          or share them with the community.
         </p>
         <p className="mt-4">
           Learn more about the model in our <a href="https://pubs.acs.org/doi/full/10.1021/acs.jcim.0c01304" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 underline">peer-reviewed publication</a>.
