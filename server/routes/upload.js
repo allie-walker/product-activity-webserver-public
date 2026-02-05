@@ -3,11 +3,33 @@ import express from "express";
 import multer from "multer";
 import { spawn } from "child_process";
 import jwt from "jsonwebtoken";
+import Joi from "joi";
 import Prediction from "../models/Prediction.js";
 import { verifyToken } from "./auth.js";
 
 import fs from "fs";
 import path from "path";
+
+// Validation schemas
+const uploadValidationSchema = Joi.object({
+  sessionName: Joi.string().trim().min(1).max(255).required(),
+  sessionEmail: Joi.string().email().required(),
+  inputList: Joi.string().custom((value, helpers) => {
+    try {
+      const parsed = JSON.parse(value);
+      if (!Array.isArray(parsed)) {
+        return helpers.error('any.invalid');
+      }
+      return parsed;
+    } catch (e) {
+      return helpers.error('any.invalid');
+    }
+  }).required(),
+  authToken: Joi.string().optional(),
+  antismashVersion: Joi.string().valid("4", "5", "6", "7").default("6"),
+  rgiVersion: Joi.string().valid("none", "5", "6").default("none"),
+  isPrivate: Joi.string().valid("true", "false").default("false"),
+});
 
 const outputDir = path.resolve("server/output");
 if (!fs.existsSync(outputDir)) {
@@ -25,28 +47,29 @@ router.post("/", upload.any(), async (req, res) => {
   console.log("Body:", req.body);
   console.log("Files:", req.files);
 
-  const inputList = JSON.parse(req.body.inputList || "[]");
-
-  if (inputList.length === 0) {
-    return res.status(400).json({ error: "No files provided" });
+  // Validate input
+  const { error, value } = uploadValidationSchema.validate(req.body);
+  if (error) {
+    return res.status(400).json({ error: error.details[0].message });
   }
 
-  const sessionName = req.body.sessionName;
-  const antismashVersion = req.body.antismashVersion || "6";
-  const rgiVersion = req.body.rgiVersion || "none";
-  const isPrivate = req.body.isPrivate === "true";
+  const inputList = value.inputList;
+  const sessionName = value.sessionName;
+  const antismashVersion = value.antismashVersion;
+  const rgiVersion = value.rgiVersion;
+  const isPrivate = value.isPrivate === "true";
   
   // Check if user is trying to make results private without logging in
-  if (isPrivate && !req.body.authToken) {
+  if (isPrivate && !value.authToken) {
     return res.status(401).json({ error: "Must be logged in to create private results" });
   }
 
   // If authToken is provided, verify it
   let userEmail = null;
-  if (req.body.authToken) {
+  if (value.authToken) {
     try {
       const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
-      const decoded = jwt.verify(req.body.authToken, JWT_SECRET);
+      const decoded = jwt.verify(value.authToken, JWT_SECRET);
       userEmail = decoded.email;
     } catch (error) {
       return res.status(401).json({ error: "Invalid authentication token" });
@@ -108,7 +131,7 @@ router.post("/", upload.any(), async (req, res) => {
   try {
     const newPrediction = new Prediction({
       sessionName,
-      email: req.body.sessionEmail,
+      email: value.sessionEmail,
       userEmail: userEmail,
       isPrivate: isPrivate,
       files: fileResults,
