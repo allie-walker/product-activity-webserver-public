@@ -287,6 +287,7 @@ export default function Home({ result, initialSessionId }) {
                 <span className={`text-lg transition-transform ${dropdownOpen ? "rotate-180" : ""}`}>▼</span>
               </button>
             </div>
+
             
             {/* Dropdown Menu */}
             {dropdownOpen && (
@@ -361,7 +362,7 @@ export default function Home({ result, initialSessionId }) {
             )}
           </div>
 
-          {/* Files List */}
+          {/* Files List and Status */}
           <div className="mb-6">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
@@ -373,6 +374,31 @@ export default function Home({ result, initialSessionId }) {
                   <h3 className="text-sm font-semibold text-gray-700">Files Compared: ({currentResult.files.length})</h3>
                 </button>
               </div>
+
+              {/* Status Badges */}
+              <div className="flex items-center gap-2 flex-wrap justify-center">
+                {email && currentResult.userEmail === email && (
+                  <div className="flex items-center gap-1 bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                    <PersonIcon sx={{ fontSize: 16 }} />
+                    Your run
+                  </div>
+                )}
+                {currentResult.isPrivate ? (
+                  <div className="flex items-center gap-1 bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
+                    <LockIcon sx={{ fontSize: 16 }} />
+                    Private
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1 bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+                    <PublicIcon sx={{ fontSize: 16 }} />
+                    Public
+                  </div>
+                )}
+                <div className="text-xs text-gray-500">
+                  Created: {new Date(currentResult.createdAt).toLocaleDateString()} {new Date(currentResult.createdAt).toLocaleTimeString()}
+                </div>
+              </div>
+
               <button
                 onClick={exportToCSV}
                 className="flex items-center gap-1 text-blue-600 hover:text-blue-800 transition-colors text-sm"
