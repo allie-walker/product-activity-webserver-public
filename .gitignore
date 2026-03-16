@@ -28,7 +28,6 @@ pnpm-debug.log*
 package-lock.json
 server/package-lock.json
 client/package-lock.json
-client/package.json
 
 # ---- Uploads & generated output ----
 uploads/
@@ -47,6 +46,4 @@ server/test.js
 .env.*
 *.local
 
-# ---- Component & build config files ----
-client/vite.config.js
-server/config/db.js
+
