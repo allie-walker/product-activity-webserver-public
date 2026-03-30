@@ -91,8 +91,7 @@ router.post("/", upload.any(), async (req, res) => {
     const originalFileName = gbkFile.originalname || `file_${i}`;
 
     const args = [
-      "--rgi_results",
-      rgiFile ? rgiFile.path : "",
+      ...(rgiFile ? ["--rgi_results", rgiFile.path] : []),
       "--output",
       ".",
       "--seed",
@@ -101,16 +100,17 @@ router.post("/", upload.any(), async (req, res) => {
       "--webserver_output",
       "--antismash_version",
       antismashVersion,
-      "--rgi_version",
-      rgiVersion,
+      ...(rgiVersion !== "none" ? ["--rgi_version", rgiVersion] : []),
       gbkFile.path,
     ];
 
-    const pythonPath = process.env.PYTHON_PATH;
+    const pythonPath = process.env.PYTHON_PATH || "python3";
     
     console.log(
       `Processing file ${i + 1}/${inputList.length}: ${originalFileName}`
     );
+    console.log("Using Python path:", pythonPath);
+    console.log("Command args:", ["-u", "model/cluster_function_prediction.py", ...args]);
 
     try {
       const result = await runPythonScript(pythonPath, args);
@@ -165,6 +165,11 @@ function runPythonScript(pythonPath, args) {
     let output = "";
     let errorOutput = "";
 
+    python.on("error", (err) => {
+      console.error("Failed to spawn Python process:", err);
+      reject(new Error(`Failed to spawn Python: ${err.message}`));
+    });
+
     python.stdout.on("data", (data) => {
       output += data.toString();
     });
@@ -175,16 +180,20 @@ function runPythonScript(pythonPath, args) {
 
     python.on("close", (code) => {
       if (code !== 0) {
+        console.error("Python script error output:", errorOutput);
         reject(new Error(errorOutput || "Python script failed"));
         return;
       }
 
       try {
+        console.log("Python script stdout:", output);
         const lines = output.trim().split("\n");
         const csvLines = lines.slice(2); // Skip "loading pretrained model" and "Success:"
 
         if (csvLines.length < 6) {
-          reject(new Error("Insufficient output lines from Python script"));
+          console.error("Insufficient lines. Total lines:", lines.length, "CSV lines:", csvLines.length);
+          console.error("All output:", lines);
+          reject(new Error(`Insufficient output lines from Python script (got ${csvLines.length}, expected 6)`));
           return;
         }
 

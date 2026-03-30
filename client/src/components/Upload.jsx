@@ -117,6 +117,7 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
     formData.append("rgiVersion", rgiVersion);
     formData.append("antismashVersion", antismashVersion);
     formData.append("sessionName", sessionName);
+    formData.append("sessionEmail", email || "noemail@example.com");
     formData.append("isPrivate", isPrivate);
     if (token) {
       formData.append("authToken", token);
