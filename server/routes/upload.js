@@ -26,8 +26,8 @@ const uploadValidationSchema = Joi.object({
     }
   }).required(),
   authToken: Joi.string().optional(),
-  antismashVersion: Joi.string().valid("4", "5", "6", "7").default("6"),
-  rgiVersion: Joi.string().valid("none", "5", "6").default("none"),
+  antismashVersion: Joi.string().valid("4", "5", "6", "8").required().default("6"),
+  rgiVersion: Joi.string().valid("none", "3", "5").required().default("none"),
   isPrivate: Joi.string().valid("true", "false").default("false"),
 });
 
@@ -58,6 +58,8 @@ router.post("/", upload.any(), async (req, res) => {
   const antismashVersion = value.antismashVersion;
   const rgiVersion = value.rgiVersion;
   const isPrivate = value.isPrivate === "true";
+  
+  console.log("Upload parameters:", { sessionName, antismashVersion, rgiVersion, isPrivate });
   
   // Check if user is trying to make results private without logging in
   if (isPrivate && !value.authToken) {
@@ -134,11 +136,20 @@ router.post("/", upload.any(), async (req, res) => {
       email: value.sessionEmail,
       userEmail: userEmail,
       isPrivate: isPrivate,
+      antismashVersion: antismashVersion,
+      rgiVersion: rgiVersion === "none" ? null : rgiVersion,
       files: fileResults,
     });
 
+    console.log("Saving prediction with versions:", { antismashVersion, rgiVersion });
+    
     await newPrediction.save();
     console.log("Saved prediction with", fileResults.length, "files");
+    console.log("Prediction data:", { 
+      sessionName: newPrediction.sessionName,
+      antismashVersion: newPrediction.antismashVersion,
+      rgiVersion: newPrediction.rgiVersion 
+    });
 
     res.status(201).json({
       message: "Predictions saved",
@@ -167,6 +178,7 @@ function runPythonScript(pythonPath, args) {
 
     python.on("error", (err) => {
       console.error("Failed to spawn Python process:", err);
+      python.kill();
       reject(new Error(`Failed to spawn Python: ${err.message}`));
     });
 
@@ -181,6 +193,7 @@ function runPythonScript(pythonPath, args) {
     python.on("close", (code) => {
       if (code !== 0) {
         console.error("Python script error output:", errorOutput);
+        python.kill();
         reject(new Error(errorOutput || "Python script failed"));
         return;
       }
@@ -188,37 +201,57 @@ function runPythonScript(pythonPath, args) {
       try {
         console.log("Python script stdout:", output);
         const lines = output.trim().split("\n");
-        const csvLines = lines.slice(2); // Skip "loading pretrained model" and "Success:"
-
-        if (csvLines.length < 6) {
-          console.error("Insufficient lines. Total lines:", lines.length, "CSV lines:", csvLines.length);
+        
+        // Find the "Success:" line
+        const successIndex = lines.findIndex(line => line.includes("Success:"));
+        if (successIndex === -1) {
+          console.error("No 'Success:' marker found in output");
           console.error("All output:", lines);
-          reject(new Error(`Insufficient output lines from Python script (got ${csvLines.length}, expected 6)`));
+          python.kill();
+          reject(new Error("Python script did not return expected success marker"));
           return;
         }
 
-        // Parse 6 CSV lines: antitumor, antibacterial, antigrampos, antigramneg, antieuk, antifungal
-        const results = {
-          antitumor: csvLines[0]
-            .split(",")
-            .map((num) => parseFloat(num.trim())),
-          antibacterial: csvLines[1]
-            .split(",")
-            .map((num) => parseFloat(num.trim())),
-          antigrampos: csvLines[2]
-            .split(",")
-            .map((num) => parseFloat(num.trim())),
-          antigramneg: csvLines[3]
-            .split(",")
-            .map((num) => parseFloat(num.trim())),
-          antieuk: csvLines[4].split(",").map((num) => parseFloat(num.trim())),
-          antifungal: csvLines[5]
-            .split(",")
-            .map((num) => parseFloat(num.trim())),
-        };
+        const csvLines = lines.slice(successIndex + 1); // Get all lines after "Success:"
+        
+        if (csvLines.length === 0) {
+          console.error("No CSV output found after Success marker. Total lines:", lines.length);
+          console.error("All output:", lines);
+          python.kill();
+          reject(new Error("No prediction results returned from Python script"));
+          return;
+        }
+
+        // Parse CSV lines - format is "activity_name:value1,value2,value3"
+        const results = {};
+        for (const csvLine of csvLines) {
+          const trimmed = csvLine.trim();
+          if (!trimmed) continue;
+          
+          const colonIndex = trimmed.indexOf(":");
+          if (colonIndex === -1) {
+            console.warn("Skipping malformed line:", trimmed);
+            continue;
+          }
+          
+          const activityName = trimmed.substring(0, colonIndex);
+          const valuesStr = trimmed.substring(colonIndex + 1);
+          const values = valuesStr.split(",").map((num) => parseFloat(num.trim()));
+          
+          results[activityName] = values;
+        }
+
+        if (Object.keys(results).length === 0) {
+          console.error("No results parsed from CSV lines");
+          console.error("CSV lines:", csvLines);
+          python.kill();
+          reject(new Error("Failed to parse prediction results"));
+          return;
+        }
 
         resolve(results);
       } catch (error) {
+        python.kill();
         reject(new Error(`Failed to parse Python output: ${error.message}`));
       }
     });

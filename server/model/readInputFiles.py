@@ -270,16 +270,25 @@ def readInputFiles(as_features, as_version, rgi_infile, rgi_version, training_fe
     nrp_monomers_predicat = {}
     nrp_monomers_sandpuma= {}
 
-    if as_version ==  4:
+    if as_version == 4:
         as_results = readAntismash4(as_features)
-    else: #antismash 5
+    elif as_version == 5 or as_version == 6 or as_version == 8:
+        # Antismash 5, 6, and 8 use similar feature extraction
         (pfam_counts, CDS_motifs, smCOGs, pk_monomers_consensus) = readAntismash5(as_features)
+        
+        # Version-specific feature naming
+        if as_version == 5:
+            pfam_key = "PFAM5"
+            pk_nrp_key = "pk_nrp_consensus"
+        else:  # antismash 6 and 8
+            pfam_key = "PFAM"
+            pk_nrp_key = None  # antismash 6+ doesn't use pk_nrp_consensus
+        
         as_results = {
-            "PFAM5": pfam_counts,           # Changed from "PFAM"
+            pfam_key: pfam_counts,
             "CDS_motifs": CDS_motifs,
             "SMCOG": smCOGs,
-            "pk_nrp_consensus": pk_monomers_consensus,  # Changed from "pk_consensus"
-            # Add empty dicts for features not available in antismash5
+            # Add empty dicts for features not available in antismash5+
             "pks_nrps_type": {},
             "pk_minowa": {},
             "pk_signature": {},
@@ -287,8 +296,18 @@ def readInputFiles(as_features, as_version, rgi_infile, rgi_version, training_fe
             "nrp_nrpspredictor": {},
             "nrp_pHMM": {},
             "nrp_predicat": {},
-            "nrp_sandpuma": {}
+            "nrp_sandpuma": {},
+            "tigrfam": {},  # antismash 6+ has tigrfam feature
+            "TIGR_FAM": {},  # antismash 6+ has TIGR_FAM feature
+            "NRPS_PKS": {},  # antismash 6+ has NRPS_PKS feature
+            "NRPS_PKS_substrate": {}  # antismash 6+ has NRPS_PKS_substrate feature
         }
+        # Only add pk_nrp_consensus if it's used (antismash 5 only)
+        if pk_nrp_key:
+            as_results[pk_nrp_key] = pk_monomers_consensus
+    else:
+        raise ValueError(f"Unsupported antismash version: {as_version}. Supported versions are 4, 5, 6, and 8.")
+    
     if rgi_version == 3:
         resistance_genes = readRGIFile3(rgi_infile)
     elif rgi_version == 5:
@@ -304,18 +323,20 @@ def readInputFiles(as_features, as_version, rgi_infile, rgi_version, training_fe
     pfam_start_index = 0
     pfam_end_index =0
     for t in training_features_types:
-        if t in as_results: #doesn't work for antismash5 since as_results only defined for antismash 4
-            if t == "PFAM":
+        if t in as_results: 
+            if t == "PFAM" or t == "PFAM5":  # Track PFAM indices for both naming conventions
                 pfam_start_index = i
             (test_features, i) = tools.addToFeatureMatrix(test_features, i, as_results[t], feature_list_by_type[t])
-            if t == "PFAM":
+            if t == "PFAM" or t == "PFAM5":
                 pfam_end_index = i
         elif "CARD" in t:
             card_start_index = i
             (test_features, i) = tools.addToFeatureMatrix(test_features, i, resistance_genes, feature_list_by_type[t])
             card_end_index = i
         else:
-            raise Exception("Unknown feature type")
+            print("ERROR: Unknown feature type:", t)
+            print("Available keys in as_results:", list(as_results.keys()))
+            raise Exception("Unknown feature type: " + t)
 
     checkForHits(test_features, (pfam_start_index, pfam_end_index), (card_start_index, card_end_index))
     return test_features

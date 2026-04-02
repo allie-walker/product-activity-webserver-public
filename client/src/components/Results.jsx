@@ -208,7 +208,7 @@ export default function Home({ result, initialSessionId }) {
                     >
                       <div className="flex items-center justify-between">
                         <div className="font-medium text-gray-800">{session.sessionName}</div>
-                        <div className="flex gap-1">
+                        <div className="flex gap-1 flex-wrap justify-end items-center">
                           {session.isPrivate && (
                             <LockIcon sx={{ fontSize: 20, color: "#666" }} titleAccess="Private run" />
                           )}
@@ -218,7 +218,11 @@ export default function Home({ result, initialSessionId }) {
                           {email && session.userEmail === email && (
                             <PersonIcon sx={{ fontSize: 20, color: "#666" }} titleAccess="Your run" />
                           )}
-
+                          {session.antismashVersion && (
+                            <div className="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full text-xs font-medium">
+                              antiSMASH v{session.antismashVersion} {session.rgiVersion ? `+ RGI v${session.rgiVersion}` : ""}
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div className="text-xs text-gray-500">
@@ -335,7 +339,7 @@ export default function Home({ result, initialSessionId }) {
                       >
                         <div className="flex items-center justify-between">
                           <div className="font-medium text-gray-800">{session.sessionName}</div>
-                          <div className="flex gap-1">
+                          <div className="flex gap-1 flex-wrap justify-end items-center">
                             {email && session.userEmail === email && (
                               <PersonIcon sx={{ fontSize: 20, color: "#666" }} titleAccess="Your run" />
                             )}
@@ -344,6 +348,11 @@ export default function Home({ result, initialSessionId }) {
                             )}
                             {email && session.userEmail !== email && (
                               <PublicIcon sx={{ fontSize: 20, color: "#666" }} titleAccess="Public run" />
+                            )}
+                            {session.antismashVersion && (
+                              <div className="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full text-xs font-medium">
+                                antiSMASH v{session.antismashVersion} {session.rgiVersion ? `+ RGI v${session.rgiVersion}` : ""}
+                              </div>
                             )}
                           </div>
                         </div>
@@ -394,8 +403,16 @@ export default function Home({ result, initialSessionId }) {
                     Public
                   </div>
                 )}
-                <div className="text-xs text-gray-500">
-                  Created: {new Date(currentResult.createdAt).toLocaleDateString()} {new Date(currentResult.createdAt).toLocaleTimeString()}
+                {currentResult.antismashVersion && (
+                  <div className="flex items-center gap-1 bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-xs font-medium">
+                    antiSMASH v{currentResult.antismashVersion} {currentResult.rgiVersion ? `+ RGI v${currentResult.rgiVersion}` : ""}
+                  </div>
+                )}
+              </div>
+              
+              <div className="flex flex-col gap-1 text-xs text-gray-600">
+                <div>
+                  {new Date(currentResult.createdAt).toLocaleDateString()} {new Date(currentResult.createdAt).toLocaleTimeString()}
                 </div>
               </div>
 

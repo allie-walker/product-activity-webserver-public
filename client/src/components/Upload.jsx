@@ -186,6 +186,12 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
       console.error(" Upload failed:", error);
       setError("An error occurred during upload. Please try again.");
       setIsLoading(false);
+      
+      // Stop the timer and update session info with error state
+      setSessionInfo(prevInfo => ({
+        ...prevInfo,
+        isLoading: false,
+      }));
     }
   }
 
@@ -202,6 +208,10 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
 
   function handleDeleteFile(indexToDelete) {
     console.log(indexToDelete);
+    // Prevent deletion of the last (empty) file component
+    if (indexToDelete === inputList.length - 1) {
+      return;
+    }
     setInputList((prevList) =>
       prevList.filter((_, idx) => idx !== indexToDelete)
     );
@@ -230,7 +240,7 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
           <div className="flex flex-col items-center">
             <h2 className="text-xl font-bold mb-4">antiSMASH Version</h2>
             <div className="flex gap-4">
-              {["4", "5", "6"].map((v) => (
+              {["4", "5", "6", "8"].map((v) => (
                 <label key={v} className="flex items-center">
                   <input
                     type="radio"
@@ -274,6 +284,7 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
                 handleFileChange={handleFileChange}
                 handleDeleteFile={handleDeleteFile}
                 rgi={rgiVersion}
+                isLastItem={index === inputList.length - 1}
               />
             ))}
           </div>

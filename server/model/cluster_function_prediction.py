@@ -29,7 +29,7 @@ parser.add_argument('--seed', help='random seed to use for training classifiers'
 parser.add_argument('--no_SSN', help="deprecated: use v1 for SSN features", nargs='?', default=True, const=True)
 parser.add_argument('--blastp_path', help="path to blastp executable, only neeeded if using SSN, default is blastp")
 parser.add_argument('--write_features', help='set directory to write features to, default do not write features') 
-parser.add_argument('--antismash_version', help='version of antismash used to generate antismash input file, supported versions are 4 and 5, enter 0 for not using an rgi file, defualt 0') 
+parser.add_argument('--antismash_version', help='version of antismash used to generate antismash input file, supported versions are 4, 5, 6, and 8, enter 0 for not using an rgi file, defualt 0') 
 parser.add_argument('--rgi_version', help='version of rgi used to generate antismash input file, supported versions are 3 and 5, default 5') 
 parser.add_argument('--webserver_output', help="output more basic machine readable format", nargs='?', default=False, const=True)
 parser.add_argument('--on_webserver', help="change data dir path for webserver", nargs='?', default=False, const=True)
@@ -87,10 +87,12 @@ elif args.antismash_version == "4":
     antismash_version = 4
 elif args.antismash_version == "6":
     antismash_version = 6
+elif args.antismash_version == "8":
+    antismash_version = 8
 elif args.antismash_version == None:
     antismash_version = 5
 else:
-    print("ERROR: please enter a valid antismash version, program currently accepts output from versions 4 and 5")
+    print("ERROR: please enter a valid antismash version, program currently accepts output from versions 4, 5, 6, and 8")
     exit()
     
 database_version = 1
@@ -132,6 +134,12 @@ elif antismash_version == 6 and rgi_version == 5 and database_version == 1:
     model_name = "antismash6rgi5"
 elif antismash_version == 6 and rgi_version == 0 and database_version == 1:
     model_name = "antismash6"
+elif antismash_version == 8 and rgi_version == 0 and database_version == 1:
+    model_name = "antismash8"
+elif antismash_version == 8 and rgi_version == 3 and database_version == 1:
+    model_name = "antismash8rgi3"
+elif antismash_version == 8 and rgi_version == 5 and database_version == 1:
+    model_name = "antismash8rgi5"
 else:
     #TODO: throw error
     print("ERROR: options not compatible with this version")
@@ -148,9 +156,10 @@ try:
     training_features = readFeatureFiles.readFeatures(feature_dir, feature_type_list)
     feature_list = readFeatureFiles.readFeatureNames(feature_dir, feature_type_list)
     feature_list_by_type = readFeatureFiles.readFeaturesByType(feature_dir, feature_type_list)
-except:
+except Exception as e:
     print("ERROR: did not find file containing training data, please keep script located in directory downloaded from github")
-
+    print("Details:", str(e))
+    exit()
 
 
 #read the list of features
@@ -200,63 +209,81 @@ if write_features:
 
 
 #Load appropriate pretrained model
+# Define available activity types for each model (excluding ionophore and siderophore)
+model_activities = {
+    "antismash4": ["antibacterial", "antieuk", "antifungal", "antitumor", "antigramneg", "antigrampos"],
+    "antismash4rgi3": ["antibacterial", "antieuk", "antifungal", "antitumor", "antigramneg", "antigrampos"],
+    "antismash4rgi5": ["antibacterial", "antieuk", "antifungal", "antitumor", "antigramneg", "antigrampos"],
+    "antismash5": ["antibacterial", "antieuk", "antifungal", "antitumor", "antigramneg", "antigrampos"],
+    "antismash5rgi3": ["antibacterial", "antieuk", "antifungal", "antitumor", "antigramneg", "antigrampos"],
+    "antismash5rgi5": ["antibacterial", "antieuk", "antifungal", "antitumor", "antigramneg", "antigrampos"],
+    "antismash6": ["antibacterial", "antieuk", "antifungal", "antitumor", "antigramneg", "antigrampos"],
+    "antismash6rgi3": ["antibacterial", "antieuk", "antifungal", "antitumor", "antigramneg", "antigrampos"],
+    "antismash6rgi5": ["antibacterial", "antieuk", "antifungal", "antitumor", "antigramneg", "antigrampos"],
+    "antismash8": ["antibacterial", "antieuk", "antifungal", "antigramneg", "antigrampos", "antitumor"],
+    "antismash8rgi3": ["antibacterial", "antieuk", "antifungal", "antigramneg", "antigrampos", "antitumor"],
+    "antismash8rgi5": ["antibacterial", "antieuk", "antifungal", "antigramneg", "antigrampos", "antitumor"],
+}
+
+# Get the list of activities for this model
+if model_name not in model_activities:
+    print("ERROR: no activity definitions found for model:", model_name)
+    exit()
+
+activities = model_activities[model_name]
+
+# Map activity keys to model filenames (needed for antitumor -> cytotoxic_antitumor)
+activity_filename_map = {
+    "antitumor": "cytotoxic_antitumor",
+    "antibacterial": "antibacterial",
+    "antieuk": "antieuk",
+    "antifungal": "antifungal",
+    "antigramneg": "antigramneg",
+    "antigrampos": "antigrampos"
+}
+
 try:
-    print("loading pretrained model: " + data_path+"updated_models/" + model_name + "_antibacterial.sav")
-
-    svm_bacterial, tree_bacterial, log_bacterial = joblib.load(data_path+"updated_models/" + model_name + "_antibacterial.sav")
+    # Load models dynamically for available activities
+    predictions = {}
     
-    svm_bacterial_prob = svm_bacterial.predict_proba(test_features)
-    tree_bacterial_prob = tree_bacterial.predict_proba(test_features)
-    log_bacterial_prob = log_bacterial.predict_proba(test_features)
-
-    svm_antieuk, tree_antieuk, log_antieuk = joblib.load(data_path+"updated_models/" + model_name + "_antieuk.sav")
-    svm_antieuk_prob = svm_antieuk.predict_proba(test_features)
-    tree_antieuk_prob = tree_antieuk.predict_proba(test_features)
-    log_antieuk_prob = log_antieuk.predict_proba(test_features)
-
-    svm_antifungal, tree_antifungal, log_antifungal = joblib.load(data_path+"updated_models/" + model_name + "_antifungal.sav")
-    svm_antifungal_prob = svm_antifungal.predict_proba(test_features)
-    tree_antifungal_prob = tree_antifungal.predict_proba(test_features)
-    log_antifungal_prob = log_antifungal.predict_proba(test_features)
-
-    svm_antitumor, tree_antitumor, log_antitumor = joblib.load(data_path+"updated_models/" + model_name + "_cytotoxic_antitumor.sav")
-    svm_antitumor_prob = svm_antitumor.predict_proba(test_features)
-    tree_antitumor_prob = tree_antitumor.predict_proba(test_features)
-    log_antitumor_prob = log_antitumor.predict_proba(test_features)
-    
-    svm_antigramneg, tree_antigramneg, log_antigramneg = joblib.load(data_path+"updated_models/" + model_name + "_antigramneg.sav")
-    svm_antigramneg_prob = svm_antigramneg.predict_proba(test_features)
-    tree_antigramneg_prob = tree_antigramneg.predict_proba(test_features)
-    log_antigramneg_prob = log_antigramneg.predict_proba(test_features)
-
-    svm_antigrampos, tree_antigrampos, log_antigrampos = joblib.load(data_path+"updated_models/" + model_name + "_antigrampos.sav")
-    svm_antigrampos_prob = svm_antigrampos.predict_proba(test_features)
-    tree_antigrampos_prob = tree_antigrampos.predict_proba(test_features)
-    log_antigrampos_prob = log_antigrampos.predict_proba(test_features)
+    for activity in activities:
+        model_filename = activity_filename_map.get(activity, activity)
+        print("loading pretrained model: " + data_path+"trained_models/" + model_name + "_" + model_filename + ".sav")
+        try:
+            svm_model, tree_model, log_model = joblib.load(data_path+"trained_models/" + model_name + "_" + model_filename + ".sav")
+            svm_prob = svm_model.predict_proba(test_features)
+            tree_prob = tree_model.predict_proba(test_features)
+            log_prob = log_model.predict_proba(test_features)
+            predictions[activity] = {
+                'svm': svm_prob,
+                'tree': tree_prob,
+                'log': log_prob
+            }
+        except FileNotFoundError:
+            print("WARNING: could not find model for activity:", activity, "- skipping")
+            continue
 except Exception as e:
    print("ERROR loading model:", e)
    print("ERROR: could not find pretrained model, make sure all data files are in correct location")
-   exit() 
+   exit()
 
 #TODO: make more machine readable for webserver
 #print the results
 
 if not args.webserver_output:
-    print("probabilities of antibacterial activity:")
-    print("tree classifier: " + str(tree_bacterial_prob[0,1])  + " logistic regression classifier: " + str(log_bacterial_prob[0,1]) + " svm classifier: " + str(svm_bacterial_prob[0,1]))
-    print("probabilities of anti-gram positive activity:")
-    print("tree classifier: " + str(tree_antigrampos_prob[0,1])  + " logistic regression classifier: " + str(log_antigrampos_prob[0,1]) + " svm classifier: " + str(svm_antigrampos_prob[0,1]))
-    print("probabilities of anti-gram negative activity:")
-    print("tree classifier: " + str(tree_antigramneg_prob[0,1])  + " logistic regression classifier: " + str(log_antigramneg_prob[0,1]) + " svm classifier: " + str(svm_antigramneg_prob[0,1]))
-    print("probabilities of antifungal or antitumor or cytotoxic activity:")
-    print("tree classifier: " + str(tree_antieuk_prob[0,1])  + " logistic regression classifier: " + str(log_antieuk_prob[0,1]) + " svm classifier: " + str(svm_antieuk_prob[0,1]))
-    print("probabilities of antifungal activity:")
-    print("tree classifier: " + str(tree_antifungal_prob[0,1])  + " logistic regression classifier: " + str(log_antifungal_prob[0,1]) + " svm classifier: " + str(svm_antifungal_prob[0,1]))
-    print("probabilities of antitumor or cytotoxic activity:")
-    print("tree classifier: " + str(tree_antitumor_prob[0,1])  + " logistic regression classifier: " + str(log_antitumor_prob[0,1]) + " svm classifier: " + str(svm_antitumor_prob[0,1]))
+    # Print results for all loaded activities
+    for activity in activities:
+        if activity in predictions:
+            svm_prob = predictions[activity]['svm']
+            tree_prob = predictions[activity]['tree']
+            log_prob = predictions[activity]['log']
+            
+            # Format activity name for display
+            display_name = activity.replace("_", " ")
+            print("probabilities of " + display_name + " activity:")
+            print("tree classifier: " + str(tree_prob[0,1])  + " logistic regression classifier: " + str(log_prob[0,1]) + " svm classifier: " + str(svm_prob[0,1]))
                       
     #write output
-
     try:
         if out_directory == "":
             outfile = open(cluster_name + ".txt",'w')
@@ -266,29 +293,24 @@ if not args.webserver_output:
         print("couldn't open output file, please provide an output directory that can be written to")
         exit()
 
-
-    tools.writeProbabilitiesToFile(outfile, "antibacterial", tree_bacterial_prob, log_bacterial_prob, svm_bacterial_prob)
-    tools.writeProbabilitiesToFile(outfile, "anti-gram positive", tree_antigrampos_prob, log_antigrampos_prob, svm_antigrampos_prob)
-    tools.writeProbabilitiesToFile(outfile, "anti-gram negative", tree_antigramneg_prob, log_antigramneg_prob, svm_antigramneg_prob)
-    tools.writeProbabilitiesToFile(outfile, "antifugnal or antitumor or cytotoxic", tree_antieuk_prob, log_antieuk_prob, svm_antieuk_prob)
-    tools.writeProbabilitiesToFile(outfile, "antifungal", tree_antifungal_prob, log_antifungal_prob, svm_antifungal_prob)
-    tools.writeProbabilitiesToFile(outfile, "antitumor or cytotoxic", tree_antitumor_prob, log_antitumor_prob, svm_antitumor_prob)
+    for activity in activities:
+        if activity in predictions:
+            svm_prob = predictions[activity]['svm']
+            tree_prob = predictions[activity]['tree']
+            log_prob = predictions[activity]['log']
+            display_name = activity.replace("_", " ")
+            tools.writeProbabilitiesToFile(outfile, display_name, tree_prob, log_prob, svm_prob)
+    
     outfile.close()
 else:
     #will have format Success: \n
     print("Success:")
-    #ab: tree, log, svm
-    print(str(tree_bacterial_prob[0,1])  + "," + str(log_bacterial_prob[0,1]) + "," + str(svm_bacterial_prob[0,1]))
-    #agrampos: tree, log, svm
-    print(str(tree_antigrampos_prob[0,1])  + "," + str(log_antigrampos_prob[0,1]) + "," + str(svm_antigrampos_prob[0,1]))
-    #antigramneg: tree, log, svm
-    print(str(tree_antigramneg_prob[0,1])  + "," + str(log_antigramneg_prob[0,1]) + "," + str(svm_antigramneg_prob[0,1]))
-    #antieuk: tree, log, svm
-    print(str(tree_antieuk_prob[0,1])  + "," + str(log_antieuk_prob[0,1]) + "," + str(svm_antieuk_prob[0,1]))
-    #antifungal: tree, log, svm
-    print(str(tree_antifungal_prob[0,1])  + "," + str(log_antifungal_prob[0,1]) + "," + str(svm_antifungal_prob[0,1]))
-    #antitumor: tree, log, svm
-    print(str(tree_antitumor_prob[0,1])  + "," + str(log_antitumor_prob[0,1]) + " ," + str(svm_antitumor_prob[0,1]))
+    for activity in activities:
+        if activity in predictions:
+            svm_prob = predictions[activity]['svm']
+            tree_prob = predictions[activity]['tree']
+            log_prob = predictions[activity]['log']
+            print(activity + ":" + str(tree_prob[0,1])  + "," + str(log_prob[0,1]) + "," + str(svm_prob[0,1]))
    
 
 sys.stdout.flush()
