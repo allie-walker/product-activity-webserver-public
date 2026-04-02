@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 
-const FileComponent = ({ handleFileChange, handleDeleteFile, index, rgi }) => {
+const FileComponent = ({ handleFileChange, handleDeleteFile, index, rgi, isLastItem = false }) => {
   const antiSmashRef = useRef(null);
   const rgiRef = useRef(null);
 
@@ -76,8 +76,13 @@ const FileComponent = ({ handleFileChange, handleDeleteFile, index, rgi }) => {
         <button
           type="button"
           onClick={() => handleDeleteFile(index)}
-          className="text-gray-400 hover:text-red-500 font-bold text-lg"
-          title="Delete"
+          className={`font-bold text-lg ${
+            isLastItem
+              ? "text-gray-300 cursor-not-allowed"
+              : "text-gray-400 hover:text-red-500"
+          }`}
+          title={isLastItem ? "Cannot delete the last file input" : "Delete"}
+          disabled={isLastItem}
         >
           ×
         </button>

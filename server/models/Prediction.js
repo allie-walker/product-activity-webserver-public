@@ -5,6 +5,8 @@ const predictionSchema = new mongoose.Schema({
   email: { type: String, required: false },
   userEmail: { type: String, required: false },
   isPrivate: { type: Boolean, default: false },
+  antismashVersion: { type: String, required: false },
+  rgiVersion: { type: String, required: false },
   files: [
     {
       fileName: { type: String, required: true },
