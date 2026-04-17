@@ -9,6 +9,11 @@ import { verifyToken } from "./auth.js";
 
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const modelDir = path.join(__dirname, "../model");
 
 // Validation schemas
 const uploadValidationSchema = Joi.object({
@@ -92,8 +97,12 @@ router.post("/", upload.any(), async (req, res) => {
 
     const originalFileName = gbkFile.originalname || `file_${i}`;
 
+    // Convert relative paths to absolute paths
+    const gbkFilePath = path.isAbsolute(gbkFile.path) ? gbkFile.path : path.resolve(gbkFile.path);
+    const rgiFilePath = rgiFile ? (path.isAbsolute(rgiFile.path) ? rgiFile.path : path.resolve(rgiFile.path)) : null;
+
     const args = [
-      ...(rgiFile ? ["--rgi_results", rgiFile.path] : []),
+      ...(rgiFilePath ? ["--rgi_results", rgiFilePath] : []),
       "--output",
       ".",
       "--seed",
@@ -103,7 +112,7 @@ router.post("/", upload.any(), async (req, res) => {
       "--antismash_version",
       antismashVersion,
       ...(rgiVersion !== "none" ? ["--rgi_version", rgiVersion] : []),
-      gbkFile.path,
+      gbkFilePath,
     ];
 
     const pythonPath = process.env.PYTHON_PATH || "python3";
@@ -112,6 +121,7 @@ router.post("/", upload.any(), async (req, res) => {
       `Processing file ${i + 1}/${inputList.length}: ${originalFileName}`
     );
     console.log("Using Python path:", pythonPath);
+    console.log("GBK file path:", gbkFilePath);
     console.log("Command args:", ["-u", "model/cluster_function_prediction.py", ...args]);
 
     try {
@@ -122,6 +132,7 @@ router.post("/", upload.any(), async (req, res) => {
       });
     } catch (error) {
       console.error(`Error processing file ${originalFileName}:`, error);
+      cleanupUploadedFiles(req.files);
       return res.status(500).json({
         error: `Failed to process file: ${originalFileName}`,
         details: error.message,
@@ -151,24 +162,47 @@ router.post("/", upload.any(), async (req, res) => {
       rgiVersion: newPrediction.rgiVersion 
     });
 
+    // Clean up uploaded files after successful save
+    cleanupUploadedFiles(req.files);
+
     res.status(201).json({
       message: "Predictions saved",
       data: newPrediction,
     });
   } catch (error) {
+    // Clean up uploaded files on error
+    cleanupUploadedFiles(req.files);
+    
     console.error("Error saving prediction:", error);
     res.status(500).json({ error: "Failed to save prediction" });
   }
 });
 
+// Helper function to clean up uploaded files
+function cleanupUploadedFiles(files) {
+  if (!files || !Array.isArray(files)) return;
+  
+  files.forEach((file) => {
+    try {
+      if (fs.existsSync(file.path)) {
+        fs.unlinkSync(file.path);
+        console.log(`Cleaned up file: ${file.path}`);
+      }
+    } catch (error) {
+      console.error(`Failed to delete file ${file.path}:`, error.message);
+    }
+  });
+}
+
 // Helper function to run Python script and return parsed results
 function runPythonScript(pythonPath, args) {
   return new Promise((resolve, reject) => {
+    const scriptPath = path.join(modelDir, "cluster_function_prediction.py");
+    
     const python = spawn(
       pythonPath,
-      ["-u", "model/cluster_function_prediction.py", ...args],
+      ["-u", scriptPath, ...args],
       {
-        shell: true,
         stdio: "pipe",
       }
     );

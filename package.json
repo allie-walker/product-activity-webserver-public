@@ -1,6 +1,19 @@
 {
+  "name": "product-activity-webserver",
+  "version": "1.0.0",
+  "scripts": {
+    "pm2-dev": "pm2 start ecosystem.config.js --env development",
+    "pm2-prod": "pm2 start ecosystem.config.js --env production",
+    "pm2-stop": "pm2 stop all",
+    "pm2-restart": "pm2 restart all",
+    "pm2-logs": "pm2 logs",
+    "pm2-monit": "pm2 monit",
+    "pm2-delete": "pm2 delete all"
+  },
   "dependencies": {
-    "dotenv": "^17.2.3",
-    "mongoose": "^8.19.3"
+
+  },
+  "devDependencies": {
+    "pm2": "^5.3.0"
   }
 }
