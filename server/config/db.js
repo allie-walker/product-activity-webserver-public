@@ -2,8 +2,11 @@ import mongoose from "mongoose";
 
 const connectDB = async () => {
   try {
-    console.log(process.env.MONGO_URI);
-    const conn = await mongoose.connect(process.env.MONGO_URI, {
+    const mongoUri = process.env.MONGO_URI;
+    console.log("MONGO_URI from env:", mongoUri ? "***loaded***" : "UNDEFINED");
+    console.log("All env vars:", Object.keys(process.env).filter(k => k.includes("MONGO") || k.includes("PYTHON")));
+    
+    const conn = await mongoose.connect(mongoUri, {
       // useNewUrlParser: true,
       // useUnifiedTopology: true,
       // useCreateIndex: true, // old option, only if needed
@@ -11,7 +14,9 @@ const connectDB = async () => {
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (err) {
     console.error("MongoDB connection error:", err.message);
-    process.exit(1); // exit if DB fails
+    setTimeout(() => {
+      connectDB();
+    }, 5000); // Retry after 5 seconds instead of exiting
   }
 };
 

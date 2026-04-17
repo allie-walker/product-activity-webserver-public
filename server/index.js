@@ -4,10 +4,23 @@ import uploadRoute from "./routes/upload.js";
 import authRoute from "./routes/auth.js";
 import connectDB from "./config/db.js";
 import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 
-dotenv.config();
+// Load .env file explicitly from server directory
+const envPath = path.join(__dirname, ".env");
+console.log("Loading .env from:", envPath);
+const envResult = dotenv.config({ path: envPath });
+if (envResult.error) {
+  console.error("Error loading .env file:", envResult.error);
+} else {
+  console.log(".env file loaded successfully");
+}
 connectDB();
 
 app.use(cors());

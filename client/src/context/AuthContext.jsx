@@ -16,16 +16,49 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Check if token exists in localStorage on mount
+  // Check if token exists in localStorage on mount and verify it's still valid
   useEffect(() => {
-    const storedToken = localStorage.getItem("authToken");
-    const storedEmail = localStorage.getItem("userEmail");
-    if (storedToken) {
-      setToken(storedToken);
-      setEmail(storedEmail);
-      setIsLoggedIn(true);
-    }
-    setLoading(false);
+    const verifyStoredToken = async () => {
+      const storedToken = localStorage.getItem("authToken");
+      const storedEmail = localStorage.getItem("userEmail");
+      
+      if (storedToken) {
+        try {
+          // Verify token with backend
+          const response = await fetch("http://localhost:3000/auth/verify", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${storedToken}`,
+            },
+          });
+          
+          if (response.ok) {
+            // Token is valid, restore login state
+            setToken(storedToken);
+            setEmail(storedEmail);
+            setIsLoggedIn(true);
+          } else {
+            // Token is invalid or expired, clear auth state
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("userEmail");
+            setToken(null);
+            setEmail(null);
+            setIsLoggedIn(false);
+          }
+        } catch (error) {
+          // Network error or verification failed, clear auth state to be safe
+          console.error("Token verification failed:", error);
+          localStorage.removeItem("authToken");
+          localStorage.removeItem("userEmail");
+          setToken(null);
+          setEmail(null);
+          setIsLoggedIn(false);
+        }
+      }
+      setLoading(false);
+    };
+    
+    verifyStoredToken();
   }, []);
 
   async function signup(email, password) {
