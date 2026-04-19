@@ -2,6 +2,7 @@ import { BarChart } from "../components/BarChart";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { API_URL } from "../config/api";
 import PersonIcon from "@mui/icons-material/Person";
 import LockIcon from "@mui/icons-material/Lock";
 import PublicIcon from "@mui/icons-material/Public";
@@ -62,7 +63,7 @@ export default function Home({ result, initialSessionId }) {
       if (token) {
         headers.Authorization = `Bearer ${token}`;
       }
-      const response = await fetch("http://localhost:3000/upload/sessions", { headers });
+      const response = await fetch(`${API_URL}/upload/sessions`, { headers });
       if (!response.ok) throw new Error("Failed to fetch sessions");
       const data = await response.json();
       setSessions(data.data);
@@ -82,7 +83,7 @@ export default function Home({ result, initialSessionId }) {
       if (token) {
         headers.Authorization = `Bearer ${token}`;
       }
-      const response = await fetch(`http://localhost:3000/upload/sessions/${sessionId}`, { headers });
+      const response = await fetch(`${API_URL}/upload/sessions/${sessionId}`, { headers });
       if (!response.ok) throw new Error("Failed to fetch session data");
       const data = await response.json();
       setCurrentResult(data.data);

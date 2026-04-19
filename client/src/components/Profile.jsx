@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { API_URL } from "../config/api";
 import AuthModal from "./AuthModal";
 
 export default function Profile() {
@@ -51,7 +52,7 @@ export default function Profile() {
     setIsLoadingPassword(true);
 
     try {
-      const response = await fetch("http://localhost:3000/auth/change-password", {
+      const response = await fetch(`${API_URL}/auth/change-password`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

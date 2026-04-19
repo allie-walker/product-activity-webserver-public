@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import FileComponent from "../components/FileComponent";
 import AuthModal from "./AuthModal";
 import { useAuth } from "../context/AuthContext";
+import { API_URL } from "../config/api";
 import { v4 as uuidv4 } from "uuid"; // at top
 
 export default function Upload({ setResult = () => {}, setSessionInfo = () => {} }) {
@@ -151,7 +152,7 @@ export default function Upload({ setResult = () => {}, setSessionInfo = () => {}
     });
 
     try {
-      const response = await fetch("http://localhost:3000/upload", {
+      const response = await fetch(`${API_URL}/upload`, {
         method: "POST",
         body: formData,
       });
