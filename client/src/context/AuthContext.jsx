@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { API_URL } from "../config/api";
 
 const AuthContext = createContext();
 
@@ -25,7 +26,7 @@ export function AuthProvider({ children }) {
       if (storedToken) {
         try {
           // Verify token with backend
-          const response = await fetch("http://localhost:3000/auth/verify", {
+          const response = await fetch(`${API_URL}/auth/verify`, {
             method: "POST",
             headers: {
               "Authorization": `Bearer ${storedToken}`,
@@ -63,7 +64,7 @@ export function AuthProvider({ children }) {
 
   async function signup(email, password) {
     try {
-      const response = await fetch("http://localhost:3000/auth/signup", {
+      const response = await fetch(`${API_URL}/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -87,7 +88,7 @@ export function AuthProvider({ children }) {
 
   async function login(email, password) {
     try {
-      const response = await fetch("http://localhost:3000/auth/login", {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

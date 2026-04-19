@@ -23,9 +23,12 @@ if (envResult.error) {
 }
 connectDB();
 
-app.use(cors());
+app.use(cors({
+  origin: "*", // Allow all origins (temporary - replace with your domain)
+  credentials: false
+}));
 app.use(express.json());
 app.use("/upload", uploadRoute);
 app.use("/auth", authRoute);
 
-app.listen(3000, () => console.log("Backend running on port 3000"));
+app.listen(3000, '0.0.0.0', () => console.log("Backend running on http://0.0.0.0:3000"));
