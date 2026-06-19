@@ -19,7 +19,7 @@ const About = () => {
         </p>
         <p className="mt-4">
           To get started, use the <span className="font-semibold">Upload</span> tab to submit your antiSMASH 
-          results and optionally RGI annotations for quick, accurate predictions. View all  
+          results and optionally RGI annotations. AntiSMASH input files must have PFAM domain annotations. View all  
           previous predictions anytime in the <span className="font-semibold">Results</span> tab. Log In to save your results privately 
           or share them with the community.
         </p>
